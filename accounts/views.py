@@ -106,6 +106,7 @@ class ShopView(VerifiedRequiredMixin, UpdateView):
         user.save()
         if opening:
             messages.success(self.request, f"{user.shop_name} is open. Add your first listing.")
+            return redirect("catalog:create")
         else:
             messages.success(self.request, "Your shop details have been saved.")
         return redirect("accounts:shop")

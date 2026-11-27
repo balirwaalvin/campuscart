@@ -111,7 +111,7 @@ class ShopTests(TestCase):
         response = self.client.post(reverse("accounts:shop"), {
             "shop_name": "Grace's Books", "shop_description": "Used textbooks", "phone": "0752123456",
         }, HTTP_HOST="localhost")
-        self.assertRedirects(response, reverse("accounts:shop"))
+        self.assertRedirects(response, reverse("catalog:create"))
         user.refresh_from_db()
         self.assertTrue(user.is_vendor)
         self.assertEqual(user.network, "AIRTEL")
