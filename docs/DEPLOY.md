@@ -39,9 +39,27 @@ You need a domain whose DNS is managed by Cloudflare (for example a subdomain su
 
 - **Cold starts:** Render's free service sleeps after about 15 minutes without visits, and the first request then takes up to a minute. Cloudflare does not change this. Open the site a minute before a demo.
 - **Static files** (CSS, logo) are served by the app with WhiteNoise and can be cached by Cloudflare. Pages are not cached, so logged-in pages always show live data.
-- **Uploaded photos** are stored on the service's disk, which Render wipes on every redeploy. That is fine for a demo; a real launch would use object storage such as Cloudflare R2.
+- **Uploaded photos** go to Cloudflare R2 once its keys are set (next section). Without them, photos are saved on Render's disk, which is wiped on every redeploy and not served in production.
 
-## 3. Payment settings (optional)
+## 3. Listing photos on Cloudflare R2
+
+Photos are stored in the R2 bucket **`campuscart-media`** (Cloudflare account `4b57c679…`, Western Europe). Every upload is shrunk to at most 1600 px, turned the right way up and stripped of hidden data such as GPS location before it is stored. `render.yaml` already sets `R2_ACCOUNT_ID` and `R2_BUCKET`.
+
+**To switch it on:**
+
+1. **Cloudflare → R2 → Manage API tokens → Create API token.** Permission **Object Read & Write**, limited to the bucket `campuscart-media`. Copy the **Access Key ID** and **Secret Access Key** (the secret is shown only once).
+2. **Render → campuscart → Environment:** set `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`, then save. Render redeploys, and `seed_demo` uploads a generated cover image for each demo listing.
+
+That's enough: the bucket stays **private** and photos are shown through signed links that expire after an hour.
+
+**Optional: a public image address (faster, cacheable by Cloudflare).**
+
+1. **Cloudflare → R2 → `campuscart-media` → Settings → Custom Domains → Connect Domain** and enter `campuscart-media.treez.tech`. Cloudflare adds the DNS record itself.
+2. **Render → Environment:** set `R2_PUBLIC_DOMAIN` = `campuscart-media.treez.tech`.
+
+Locally, leave the R2 variables empty in `.env` and photos are saved in `media/`.
+
+## 4. Payment settings (optional)
 
 The simulated MTN MoMo / Airtel Money service needs no keys. You can tune its timings on Render's **Environment** tab:
 

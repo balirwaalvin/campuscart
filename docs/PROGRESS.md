@@ -69,6 +69,12 @@ Tick each item in the same commit that finishes it.
 - [x] Settle pending payments without a background worker (middleware and `settle_payments`)
 - [x] Deployment guide for Render with Cloudflare in front (`docs/DEPLOY.md`)
 
+## Extra: photos on Cloudflare R2
+- [x] R2 bucket `campuscart-media` and S3-compatible storage settings (signed links, or a public domain)
+- [x] Uploads resized, turned upright and stripped of metadata; replaced photos deleted
+- [x] Generated cover images for demo listings
+- [ ] R2 keys added on Render (owner, in the Cloudflare and Render dashboards)
+
 ## Buffer (Could)
 - [ ] Real MTN MoMo and Airtel Money sandbox adapters
 - [ ] Wish list and saved searches

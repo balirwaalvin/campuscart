@@ -44,7 +44,7 @@ CampusCart replaces WhatsApp statuses, noticeboards and social media groups with
 
 - Sign-up limited to `@ucu.ac.ug` emails, with an email confirmation link. Unconfirmed users cannot buy or sell.
 - Profiles with an MTN or Airtel mobile money number; any verified user can open a shop.
-- Catalogue in four categories with photos, condition, price and stock. Listings stay up until sold out or paused.
+- Catalogue in four categories with photos, condition, price and stock. Photos are stored on Cloudflare R2 in production (on disk locally); each upload is resized and stripped of hidden data such as GPS location. Listings stay up until sold out or paused.
 - Browse, keyword search, filters (category, condition, price) and sorting.
 - Vendors list, edit, restock and pause their own items.
 - "Buy now" orders that reserve stock, with a meeting point chosen from four campus safe zones.
@@ -114,7 +114,7 @@ Pending payments are settled as the site is used (a small middleware) and by `py
 
 - Sign-up limited to `@ucu.ac.ug` emails, with an email confirmation link. Unconfirmed users cannot buy or sell.
 - Profiles with an MTN or Airtel mobile money number; any verified user can open a shop.
-- Catalogue in four categories with photos, condition, price and stock. Listings stay up until sold out or paused.
+- Catalogue in four categories with photos, condition, price and stock. Photos are stored on Cloudflare R2 in production (on disk locally); each upload is resized and stripped of hidden data such as GPS location. Listings stay up until sold out or paused.
 - Browse, keyword search, filters (category, condition, price) and sorting.
 - Vendors list, edit, restock and pause their own items.
 - "Buy now" orders that reserve stock, with a meeting point chosen from four campus safe zones.
