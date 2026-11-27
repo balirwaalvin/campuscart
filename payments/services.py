@@ -36,7 +36,7 @@ def start_collection(order, network, phone):
                                      phone=phone, amount=order.amount, provider=provider.name)
     result = provider.request_payment(payment)
     payment.provider_reference = result.provider_reference
-    payment.save(update_fields=["provider_reference"])
+    payment.save(update_fields=["provider_reference", "provider_state"])
     if result.status != Payment.Status.PENDING:
         apply_result(payment, result.status, result.failure_reason)
     logger.info("Collection %s started for %s", payment.reference, order.reference)
@@ -76,6 +76,65 @@ def apply_result(payment, status, failure_reason=""):
     return payment
 
 
+def refresh(payment):
+    """Ask the provider about a pending payment, and apply its answer once it is final."""
+    provider = get_provider(payment.provider)
+    if payment.status != Payment.Status.PENDING or not provider.polls:
+        return payment
+    with transaction.atomic():
+        locked = Payment.objects.select_for_update().select_related("order").get(pk=payment.pk)
+        if locked.status != Payment.Status.PENDING:
+            return locked
+        result = provider.check_status(locked)
+        locked.save(update_fields=["provider_state"])
+    if result.status != Payment.Status.PENDING:
+        return apply_result(locked, result.status, result.failure_reason)
+    return locked
+
+
+def settle_now(payment):
+    """Skip a simulated payment's waiting time and settle it (used by the demo seed)."""
+    if payment.provider == "simulated" and payment.status == Payment.Status.PENDING:
+        payment.refresh_from_db()
+        payment.provider_state["settle_at"] = timezone.now().isoformat()
+        Payment.objects.filter(pk=payment.pk).update(provider_state=payment.provider_state)
+    return refresh(payment)
+
+
+def refresh_due(limit=50):
+    """Settle every pending payment whose time has come. Run on requests and by ``settle_payments``."""
+    settled = 0
+    for payment in Payment.objects.filter(status=Payment.Status.PENDING, provider="simulated").order_by("created_at")[:limit]:
+        if refresh(payment).status != Payment.Status.PENDING:
+            settled += 1
+    return settled
+
+
+def submit_pin(payment, pin):
+    """The buyer entered a PIN on the simulated phone. Returns an error message or ""."""
+    provider = get_provider(payment.provider)
+    with transaction.atomic():
+        locked = Payment.objects.select_for_update().select_related("order").get(pk=payment.pk)
+        if locked.status != Payment.Status.PENDING:
+            return ""
+        error = provider.submit_pin(locked, pin)
+        locked.save(update_fields=["provider_state"])
+    refresh(locked)
+    return error
+
+
+def decline(payment):
+    """The buyer pressed Cancel on the simulated phone."""
+    provider = get_provider(payment.provider)
+    with transaction.atomic():
+        locked = Payment.objects.select_for_update().get(pk=payment.pk)
+        if locked.status != Payment.Status.PENDING:
+            return locked
+        provider.decline(locked)
+        locked.save(update_fields=["provider_state"])
+    return refresh(locked)
+
+
 def collection_for(order):
     """The successful payment the buyer made into escrow, if any."""
     return order.payments.filter(kind=Payment.Kind.COLLECTION, status=Payment.Status.SUCCESSFUL).first()
@@ -94,8 +153,11 @@ def _send(order, kind, network, phone):
                                      amount=order.amount, provider=provider.name)
     result = provider.send_money(payment)
     payment.provider_reference = result.provider_reference
-    payment.save(update_fields=["provider_reference"])
-    return apply_result(payment, result.status, result.failure_reason)
+    payment.save(update_fields=["provider_reference", "provider_state"])
+    if result.status != Payment.Status.PENDING:
+        return apply_result(payment, result.status, result.failure_reason)
+    # Settles at once if the provider is instant; otherwise it settles later (see ``refresh``).
+    return refresh(payment)
 
 
 def pay_seller(order):
