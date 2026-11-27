@@ -48,9 +48,9 @@ Tick each item in the same commit that finishes it.
 - [x] Management commands: cancel unpaid orders, remind about overdue hand-overs
 
 ## Day 8: polish and demo data
-- [ ] Final seed data that tells the demo story
-- [ ] Mobile layout and accessibility pass
-- [ ] Seller ratings after completed orders (Should)
+- [x] Final seed data that tells the demo story
+- [x] Mobile layout and accessibility pass
+- [x] Seller ratings after completed orders (Should)
 
 ## Day 9: security and testing
 - [ ] Logged-out and cross-user access is refused everywhere

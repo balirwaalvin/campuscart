@@ -62,6 +62,7 @@ CampusCart replaces WhatsApp statuses, noticeboards and social media groups with
 
 - Notifications at every order stage, in the app (the bell) and by email, sent to everyone affected except the person who acted.
 - Administrator pages: a dispute queue (with payouts or refunds that need a retry) at `/manage/disputes/`, and the full transaction ledger with escrow totals at `/manage/ledger/`.
+- Buyers rate the seller (1 to 5 stars, with an optional comment) once an order is completed; the average shows on every listing.
 - Housekeeping commands, run on every deploy: `cancel_unpaid_orders` (unpaid after 24 hours, stock goes back on sale) and `remind_handovers` (nudges after 3 days, at most once a day).
 
 The demo buyer (`buyer@ucu.ac.ug`) has an order at every stage: completed, ready for hand-over, paid (the seller `techseller@ucu.ac.ug` must mark it ready), awaiting payment, and disputed (for `admin@ucu.ac.ug` to resolve).
