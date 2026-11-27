@@ -11,6 +11,7 @@ from django.db.models import F
 from django.utils import timezone
 
 from catalog.models import Listing
+from notifications.services import notify_order_event
 
 from .models import Order, OrderEvent
 
@@ -102,6 +103,7 @@ def move(order, target, user=None, reason=""):
         Listing.objects.filter(pk=locked.listing_id).update(quantity=F("quantity") + locked.quantity)
 
     OrderEvent.objects.create(order=locked, from_status=previous, to_status=target, actor=user, note=reason)
+    notify_order_event(locked, target, actor=user, note=reason)
 
     # Keep the caller's object in step with the database.
     for field in fields + ["closed_reason"]:

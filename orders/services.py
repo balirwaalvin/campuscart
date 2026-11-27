@@ -5,6 +5,7 @@ from django.db import transaction
 from django.db.models import F
 
 from catalog.models import Listing
+from notifications.services import notify_order_event
 
 from .models import Order, OrderEvent
 
@@ -30,4 +31,5 @@ def place_order(buyer, listing, quantity, safe_zone, note=""):
         unit_price=locked.price, quantity=quantity, safe_zone=safe_zone, buyer_note=note,
     )
     OrderEvent.objects.create(order=order, to_status=Order.Status.PLACED, actor=buyer, note="Order placed.")
+    notify_order_event(order, Order.Status.PLACED, actor=buyer)
     return order
