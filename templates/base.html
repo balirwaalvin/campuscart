@@ -37,9 +37,11 @@
               <li class="nav-item dropdown">
                 <button class="nav-link dropdown-toggle btn btn-link" type="button" data-bs-toggle="dropdown" aria-expanded="false">My shop</button>
                 <ul class="dropdown-menu">
+                  <li><a class="dropdown-item" href="{% url 'vendors:dashboard' %}"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a></li>
                   <li><a class="dropdown-item" href="{% url 'orders:sales' %}"><i class="bi bi-inbox me-2"></i>Incoming orders</a></li>
                   <li><a class="dropdown-item" href="{% url 'catalog:my_listings' %}"><i class="bi bi-box-seam me-2"></i>My listings</a></li>
                   <li><a class="dropdown-item" href="{% url 'catalog:create' %}"><i class="bi bi-plus-lg me-2"></i>New listing</a></li>
+                  <li><a class="dropdown-item" href="{% url 'vendors:reconciliation' %}"><i class="bi bi-receipt me-2"></i>Sales reconciliation</a></li>
                   <li><a class="dropdown-item" href="{% url 'accounts:shop' %}"><i class="bi bi-shop me-2"></i>Shop details</a></li>
                 </ul>
               </li>
