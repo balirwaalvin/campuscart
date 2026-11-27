@@ -76,6 +76,10 @@ class User(AbstractUser):
         return detect_network(self.phone)
 
     @property
+    def network_label(self):
+        return {"MTN": "MTN", "AIRTEL": "Airtel"}.get(self.network, "")
+
+    @property
     def display_shop_name(self):
         return self.shop_name or f"{self.first_name or self.email.split('@')[0]}'s shop"
 
