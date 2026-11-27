@@ -10,7 +10,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from accounts.models import User
-from catalog.models import Category, Listing
+from catalog.models import Category, Listing, ListingPhoto
 from core.demo_images import cover_image
 from orders import workflow
 from orders.models import Order, OrderEvent, Review, SafeZone
@@ -101,17 +101,31 @@ class Command(BaseCommand):
             f"Password for every demo user: {DEMO_PASSWORD}"
         ))
 
+    # Extra demo photos (shown in the listing gallery) for a few listings.
+    GALLERY = {
+        "HP EliteBook 840 G3 laptop": ["Keyboard and screen", "Ports and charger", "Underside and battery"],
+        "Lenovo ThinkPad T470": ["Open, showing the keyboard", "Laptop bag included"],
+        "4-inch foam mattress (single)": ["Side view, 4 inches thick"],
+        "Database System Concepts (7th edition)": ["Inside pages, light pencil notes", "Back cover"],
+    }
+
     def add_cover_images(self):
-        """Give demo listings without a photo a generated cover (stored in R2 when it's configured).
+        """Give demo listings generated photos: a cover, plus a few extra for some (stored in R2 when configured).
 
         Skipped where uploads can't be shown (production without R2), to avoid broken images.
+        Only missing photos are added, so running the seed again changes nothing.
         """
         if not settings.UPLOADS_ARE_SERVED:
             return
         demo_sellers = [email for email, *_rest in USERS]
-        for listing in Listing.objects.filter(photo="", seller__email__in=demo_sellers).select_related("category"):
-            image = cover_image(listing.title, listing.category.slug, listing.category.name)
-            listing.photo.save(image.name, image, save=True)
+        for listing in Listing.objects.filter(seller__email__in=demo_sellers).select_related("category"):
+            captions = ["CampusCart demo listing \u00b7 sample image"] + [
+                f"{text} \u00b7 sample image" for text in self.GALLERY.get(listing.title, [])]
+            have = listing.photos.count()
+            for position in range(have, len(captions)):
+                image = cover_image(listing.title, listing.category.slug, listing.category.name, captions[position])
+                photo = ListingPhoto(listing=listing, position=position)
+                photo.image.save(image.name, image, save=True)
 
     @staticmethod
     def pay(order, network, phone):

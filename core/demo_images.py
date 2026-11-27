@@ -23,7 +23,7 @@ def _font(size):
         return ImageFont.load_default()
 
 
-def cover_image(title, category_slug, category_name):
+def cover_image(title, category_slug, category_name, caption="CampusCart demo listing \u00b7 sample image"):
     """A 1200×900 picture with the item's title, as a JPEG ready to save on a listing."""
     top, bottom = COLOURS.get(category_slug, COLOURS["other"])
     width, height = 1200, 900
@@ -42,7 +42,11 @@ def cover_image(title, category_slug, category_name):
     for line in textwrap.wrap(title, width=24)[:4]:
         draw.text((60, y), line, font=_font(84), fill="#FFFFFF")
         y += 104
-    draw.text((60, height - 100), "CampusCart demo listing · sample image", font=_font(32), fill="#EEF4F1")
+    detail = caption.split(" \u00b7 ")[0]
+    if not detail.startswith("CampusCart"):
+        # Extra gallery photos say what they show, so they are easy to tell apart.
+        draw.text((60, y + 30), detail, font=_font(56), fill="#F5A623")
+    draw.text((60, height - 100), caption, font=_font(32), fill="#EEF4F1")
     buffer = io.BytesIO()
     image.save(buffer, format="PNG")
     buffer.name = "cover.png"
