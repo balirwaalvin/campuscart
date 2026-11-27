@@ -75,6 +75,12 @@ class User(AbstractUser):
         """Mobile money network of the user's phone number."""
         return detect_network(self.phone)
 
+    def rating_summary(self):
+        """(average rating rounded to one decimal, number of reviews) for a seller."""
+        from django.db.models import Avg, Count
+        data = self.reviews.aggregate(avg=Avg("rating"), n=Count("id"))
+        return (round(data["avg"], 1) if data["avg"] else None, data["n"])
+
     @property
     def network_label(self):
         return {"MTN": "MTN", "AIRTEL": "Airtel"}.get(self.network, "")

@@ -12,8 +12,8 @@ from accounts.mixins import VendorRequiredMixin, VerifiedRequiredMixin
 from catalog.models import Listing
 
 from . import workflow
-from .forms import OrderForm
-from .models import Order
+from .forms import OrderForm, ReviewForm
+from .models import Order, Review
 from .services import place_order
 
 S = Order.Status
@@ -65,6 +65,11 @@ class OrderDetailView(VerifiedRequiredMixin, DetailView):
         context["events"] = order.events.select_related("actor")
         context["steps"] = progress_steps(order)
         context["payments"] = order.payments.all()
+        context["review"] = Review.objects.filter(order=order).first()
+        context["can_review"] = (user.pk == order.buyer_id and order.status == S.COMPLETED
+                                 and context["review"] is None)
+        if context["can_review"]:
+            context["review_form"] = ReviewForm()
         last_release = order.payments.filter(kind__in=["PAYOUT", "REFUND"]).first()
         context["release_failed"] = (order.status in (S.APPROVED, S.REFUNDED)
                                      and (last_release is None or last_release.status == "FAILED"))
@@ -126,6 +131,25 @@ class SalesView(VendorRequiredMixin, ListView):
         context["tab"] = self.tab
         context["querystring"] = f"tab={self.tab}"
         return context
+
+
+class ReviewView(VerifiedRequiredMixin, View):
+    """The buyer rates the seller once the order is completed."""
+
+    def post(self, request, reference):
+        order = get_object_or_404(Order, reference=reference, buyer=request.user)
+        if order.status != S.COMPLETED or Review.objects.filter(order=order).exists():
+            messages.error(request, "You can rate the seller once, after the order is completed.")
+            return redirect(order)
+        form = ReviewForm(request.POST)
+        if form.is_valid():
+            review = form.save(commit=False)
+            review.order, review.seller = order, order.seller
+            review.save()
+            messages.success(request, "Thanks for rating the seller. It helps other students buy with confidence.")
+        else:
+            messages.error(request, "Choose a rating from 1 to 5 stars.")
+        return redirect(order)
 
 
 class OrderActionView(VerifiedRequiredMixin, View):

@@ -2,7 +2,7 @@
 
 from django import forms
 
-from .models import SafeZone
+from .models import Review, SafeZone
 
 
 class OrderForm(forms.Form):
@@ -28,3 +28,12 @@ class OrderForm(forms.Form):
 
 class ReasonForm(forms.Form):
     reason = forms.CharField(widget=forms.Textarea(attrs={"rows": 3}), max_length=1000)
+
+
+class ReviewForm(forms.ModelForm):
+    class Meta:
+        model = Review
+        fields = ["rating", "comment"]
+        widgets = {"rating": forms.RadioSelect, "comment": forms.TextInput(attrs={"class": "form-control",
+                   "placeholder": "e.g. Item exactly as described, quick hand-over"})}
+        labels = {"comment": "Comment (optional)"}

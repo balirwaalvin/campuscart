@@ -80,6 +80,7 @@ class ListingDetailView(DetailView):
         context = super().get_context_data(**kwargs)
         listing = self.object
         context["is_owner"] = self.request.user == listing.seller
+        context["seller_rating"], context["seller_reviews"] = listing.seller.rating_summary()
         if listing.is_available:
             from orders.forms import OrderForm
             context["order_form"] = OrderForm(listing=listing)
