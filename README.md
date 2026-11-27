@@ -52,6 +52,12 @@ CampusCart replaces WhatsApp statuses, noticeboards and social media groups with
 - Mobile money checkout: choose MTN MoMo or Airtel Money (the number's prefix must match the network) and approve the payment. The money is then held in escrow.
 - A payment ledger (`payments.Payment`) records every collection, payout and refund. Database constraints stop an order being collected twice or released twice, and repeated provider callbacks change nothing.
 
+- Hand-over: the seller marks the order ready; the buyer meets them at the safe zone, inspects the item and either approves it (the seller is paid at once) or rejects it with a reason (a dispute). A seller who can't fulfil a paid order refunds the buyer.
+- Administrators resolve disputes from the order page: uphold (refund the buyer) or dismiss (pay the seller), and can retry a failed payout or refund.
+- Every order page shows its stage, its history and the money movements in escrow.
+
+The demo buyer (`buyer@ucu.ac.ug`) has an order at every stage: completed, ready for hand-over, paid (the seller `techseller@ucu.ac.ug` must mark it ready), awaiting payment, and disputed (for `admin@ucu.ac.ug` to resolve).
+
 ## Payments in the prototype
 
 `PAYMENT_PROVIDER=simulated` (the default) uses a pretend MTN/Airtel service, so no money moves and no API keys are needed:

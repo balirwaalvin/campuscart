@@ -30,10 +30,10 @@ Tick each item in the same commit that finishes it.
 - [x] Tests for success, failure and duplicate callbacks
 
 ## Day 5: hand-over and escrow
-- [ ] Seller marks the order ready for hand-over at the safe zone
-- [ ] Buyer approves (release to seller) or rejects with a reason (dispute)
-- [ ] Payout to the seller's number on release; refund to the buyer when a dispute is upheld
-- [ ] Escrow ledger tests: money is never released twice
+- [x] Seller marks the order ready for hand-over at the safe zone
+- [x] Buyer approves (release to seller) or rejects with a reason (dispute)
+- [x] Payout to the seller's number on release; refund to the buyer when a dispute is upheld
+- [x] Escrow ledger tests: money is never released twice
 
 ## Day 6: vendor dashboard
 - [ ] Stats: items in stock, open orders, sales this week, money in escrow
