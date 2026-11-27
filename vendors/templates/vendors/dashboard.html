@@ -38,9 +38,9 @@
         {% if recent_orders %}
         <ul class="list-unstyled mb-0 d-grid gap-2">
           {% for order in recent_orders %}
-          <li class="d-flex align-items-center gap-3">
-            <a class="fw-semibold" href="{{ order.get_absolute_url }}">{{ order.reference }}</a>
-            <span class="flex-grow-1 text-truncate">{{ order.title }}</span>
+          <li class="d-flex flex-wrap align-items-center column-gap-3 row-gap-1">
+            <a class="fw-semibold text-nowrap" href="{{ order.get_absolute_url }}">{{ order.reference }}</a>
+            <span class="flex-grow-1 text-truncate" style="min-width: 0; flex-basis: 10rem">{{ order.title }}</span>
             <span class="text-nowrap">{{ order.amount|ugx }}</span>
             {% include "orders/_status_pill.html" %}
           </li>
