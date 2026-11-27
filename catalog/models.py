@@ -8,6 +8,7 @@ from django.urls import reverse
 
 MIN_PRICE = 500
 LOW_STOCK_LEVEL = 1
+MAX_PHOTOS = 5
 
 
 class Category(models.Model):
@@ -56,7 +57,6 @@ class Listing(models.Model):
     price = models.PositiveIntegerField("price (UGX)", validators=[MinValueValidator(MIN_PRICE)])
     quantity = models.PositiveIntegerField("quantity in stock", default=1)
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.ACTIVE)
-    photo = models.ImageField(upload_to="listings/%Y/%m/", blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -71,6 +71,12 @@ class Listing(models.Model):
 
     def get_absolute_url(self):
         return reverse("catalog:detail", kwargs={"pk": self.pk})
+
+    @property
+    def cover(self):
+        """The cover photo (first by position), or None. Uses prefetched photos when available."""
+        photos = list(self.photos.all())
+        return photos[0] if photos else None
 
     @property
     def in_stock(self):
@@ -93,5 +99,21 @@ class Listing(models.Model):
         return f"{self.quantity} in stock"
 
 
+class ListingPhoto(models.Model):
+    """One of up to ``MAX_PHOTOS`` photos of a listing. The lowest position is the cover."""
+
+    listing = models.ForeignKey(Listing, on_delete=models.CASCADE, related_name="photos")
+    image = models.ImageField(upload_to="listings/%Y/%m/")
+    position = models.PositiveSmallIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["position", "id"]
+
+    def __str__(self):
+        return f"Photo {self.position + 1} of {self.listing}"
+
+
 auditlog.register(Category)
 auditlog.register(Listing)
+auditlog.register(ListingPhoto)
