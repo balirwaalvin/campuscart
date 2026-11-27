@@ -64,6 +64,10 @@ class OrderDetailView(VerifiedRequiredMixin, DetailView):
         context["targets"] = workflow.allowed_targets(order, user)
         context["events"] = order.events.select_related("actor")
         context["steps"] = progress_steps(order)
+        context["payments"] = order.payments.all()
+        last_release = order.payments.filter(kind__in=["PAYOUT", "REFUND"]).first()
+        context["release_failed"] = (order.status in (S.APPROVED, S.REFUNDED)
+                                     and (last_release is None or last_release.status == "FAILED"))
         return context
 
 
@@ -125,24 +129,44 @@ class SalesView(VendorRequiredMixin, ListView):
 
 
 class OrderActionView(VerifiedRequiredMixin, View):
-    """Buttons on the order page. Each action is one workflow change."""
-
-    ACTIONS = {
-        "cancel": (S.CANCELLED, "Order cancelled. The item is back on sale."),
-        "ready": (S.READY, "Marked ready. The buyer has been told to meet you at the safe zone."),
-    }
+    """Buttons on the order page. Each action is one workflow change, plus any money movement."""
 
     def post(self, request, reference, action):
-        if action not in self.ACTIONS:
-            raise Http404
+        from payments import services as pay
+
         order = get_object_or_404(visible_orders(request.user), reference=reference)
-        target, done_message = self.ACTIONS[action]
+        user, reason = request.user, request.POST.get("reason", "")
+        actions = {
+            "cancel": (lambda: workflow.move(order, S.CANCELLED, user=user, reason=reason),
+                       "Order cancelled. The item is back on sale."),
+            "ready": (lambda: workflow.move(order, S.READY, user=user),
+                      "Marked ready for hand-over. The buyer will meet you at the safe zone."),
+            "approve": (lambda: pay.approve_order(order, user),
+                        "Thank you! You approved the item and the seller is being paid."),
+            "dispute": (lambda: workflow.move(order, S.DISPUTED, user=user, reason=reason),
+                        "Dispute raised. Your money stays in escrow while an administrator reviews it."),
+            "refund": (lambda: pay.refund_order(order, user, reason),
+                       "The order is refunded and the buyer is getting their money back."),
+            "dismiss": (lambda: pay.dismiss_dispute(order, user, reason),
+                        "Dispute dismissed. The money is being released to the seller."),
+            "retry": (lambda: pay.retry_release(order) if user.is_staff else self.forbid(),
+                      "Payment sent again."),
+        }
+        if action not in actions:
+            raise Http404
+        run, done_message = actions[action]
         try:
-            workflow.move(order, target, user=request.user, reason=request.POST.get("reason", ""))
-        except workflow.TransitionError as exc:
+            payment = run()
+        except (workflow.TransitionError, PermissionDenied, pay.PaymentError) as exc:
             messages.error(request, str(exc))
-        except PermissionDenied as exc:
-            messages.error(request, str(exc))
+            return redirect(order)
+        if getattr(payment, "status", None) == "FAILED":
+            messages.warning(request, f"The order was updated, but the mobile money transfer failed: "
+                                      f"{payment.failure_reason} An administrator will retry it.")
         else:
             messages.success(request, done_message)
         return redirect(order)
+
+    @staticmethod
+    def forbid():
+        raise PermissionDenied("Only administrators can retry payments.")
