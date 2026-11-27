@@ -8,6 +8,7 @@ import logging
 from django.conf import settings
 from django.contrib import messages
 from django.http import Http404, HttpResponseBadRequest, HttpResponseForbidden, JsonResponse
+from django.urls import reverse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
@@ -59,44 +60,66 @@ class CheckoutView(VerifiedRequiredMixin, View):
 
 
 def payment_for_user(request, reference):
+    """A payment the user may see: on their own purchase or sale, or any payment for staff."""
     payment = get_object_or_404(Payment.objects.select_related("order", "order__seller"), reference=reference)
-    if payment.order.buyer_id != request.user.pk and not request.user.is_staff:
+    order = payment.order
+    if request.user.pk not in (order.buyer_id, order.seller_id) and not request.user.is_staff:
         raise Http404
     return payment
 
 
+def status_payload(payment):
+    """What the status page and the order page need to update themselves."""
+    provider = get_provider(payment.provider)
+    stage = payment.stage
+    return {
+        "status": payment.status,
+        "stage": stage,
+        "seconds_left": provider.seconds_left(payment) if hasattr(provider, "seconds_left") and payment.is_pending else 0,
+        "failure_reason": payment.failure_reason,
+        "sms": payment.sms,
+        "order_status": payment.order.status,
+        "order_url": payment.order.get_absolute_url(),
+    }
+
+
 class PaymentStatusView(VerifiedRequiredMixin, View):
-    """Waiting for approval, success or failure. Shows the simulated phone in the prototype."""
+    """The payment's progress: prompt, PIN, processing, then the confirmation SMS."""
 
     def get(self, request, reference):
-        payment = payment_for_user(request, reference)
-        if payment.status == Payment.Status.SUCCESSFUL and payment.kind == Payment.Kind.COLLECTION:
-            messages.success(request, f"Payment received. UGX {payment.order.amount:,} is now held in escrow.")
-            return redirect(payment.order)
-        simulated = payment.provider == "simulated" and payment.is_pending
+        payment = services.refresh(payment_for_user(request, reference))
+        is_buyer = payment.order.buyer_id == request.user.pk
         return render(request, "payments/status.html", {
-            "payment": payment, "order": payment.order, "simulated": simulated, "form": SimulatedApprovalForm(),
+            "payment": payment, "order": payment.order, "form": SimulatedApprovalForm(),
+            "simulated": payment.provider == "simulated", "is_buyer": is_buyer,
+            "info": status_payload(payment),
+            "status_url": reverse("payments:status_json", args=[payment.reference]),
         })
 
 
+class PaymentStatusJsonView(VerifiedRequiredMixin, View):
+    """Polled every couple of seconds by the status and order pages."""
+
+    def get(self, request, reference):
+        payment = services.refresh(payment_for_user(request, reference))
+        return JsonResponse(status_payload(payment))
+
+
 class SimulatedApprovalView(VerifiedRequiredMixin, View):
-    """Stands in for the buyer's phone: enter a PIN to approve, or decline."""
+    """Stands in for the buyer's phone: enter a PIN and press Send, or Cancel."""
 
     def post(self, request, reference):
         payment = payment_for_user(request, reference)
         if payment.provider != "simulated" or payment.order.buyer_id != request.user.pk:
             raise Http404
         form = SimulatedApprovalForm(request.POST)
-        if not form.is_valid() or not payment.is_pending:
-            return redirect("payments:status", reference=payment.reference)
-        if form.cleaned_data["decision"] == "decline":
-            services.apply_result(payment, Payment.Status.FAILED, "You declined the payment on your phone.")
-        else:
-            result = get_provider("simulated").approve(payment, form.cleaned_data["pin"] or "")
-            if result.status == Payment.Status.PENDING:
-                messages.error(request, result.failure_reason)
+        if form.is_valid() and payment.is_pending:
+            if form.cleaned_data["decision"] == "decline":
+                services.decline(payment)
             else:
-                services.apply_result(payment, result.status, result.failure_reason)
+                error = services.submit_pin(payment, form.cleaned_data["pin"] or "")
+                if error:
+                    messages.error(request, error)
         return redirect("payments:status", reference=payment.reference)
 
 
