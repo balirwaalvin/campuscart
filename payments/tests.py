@@ -227,3 +227,87 @@ class CallbackTests(PaymentTestCase):
     def test_unknown_payment_rejected(self):
         response = self.post({"reference": "00000000-0000-0000-0000-000000000000", "status": "SUCCESSFUL"})
         self.assertEqual(response.status_code, 400)
+
+
+class EscrowPageFlowTests(PaymentTestCase):
+    """The full hand-over through the order page buttons."""
+
+    def setUp(self):
+        super().setUp()
+        self.staff = User.objects.create_user(email="admin@ucu.ac.ug", password=PASSWORD, email_verified=True,
+                                              is_staff=True)
+        self.pay()
+        workflow.move(self.order, S.READY, user=self.seller)
+
+    def act(self, person, action, reason=""):
+        self.client.force_login(person)
+        return self.client.post(reverse("orders:action", args=[self.order.reference, action]),
+                                {"reason": reason}, **H)
+
+    def test_buyer_approves_and_seller_is_paid(self):
+        self.act(self.buyer, "approve")
+        self.assertEqual(self.refresh().status, S.COMPLETED)
+        payout = self.order.payments.get(kind=Payment.Kind.PAYOUT)
+        self.assertEqual((payout.status, payout.amount), (P.SUCCESSFUL, 40000))
+
+    def test_seller_cannot_approve_own_sale(self):
+        self.act(self.seller, "approve")
+        self.assertEqual(self.refresh().status, S.READY)
+        self.assertFalse(self.order.payments.filter(kind=Payment.Kind.PAYOUT).exists())
+
+    def test_dispute_needs_reason_and_holds_money(self):
+        self.act(self.buyer, "dispute")
+        self.assertEqual(self.refresh().status, S.READY)
+        self.act(self.buyer, "dispute", "Pages missing")
+        self.assertEqual(self.refresh().status, S.DISPUTED)
+        self.assertTrue(self.order.money_in_escrow)
+
+    def test_staff_upholds_dispute_and_buyer_refunded(self):
+        self.act(self.buyer, "dispute", "Fake item")
+        self.act(self.seller, "refund", "I'll refund")  # Only staff may decide a dispute.
+        self.assertEqual(self.refresh().status, S.DISPUTED)
+        self.act(self.staff, "refund", "Upheld: the item was not as described")
+        self.assertEqual(self.refresh().status, S.REFUNDED)
+        refund = self.order.payments.get(kind=Payment.Kind.REFUND)
+        self.assertEqual((refund.status, refund.phone), (P.SUCCESSFUL, "256770000002"))
+        self.assertFalse(self.order.payments.filter(kind=Payment.Kind.PAYOUT).exists())
+
+    def test_staff_dismisses_dispute_and_seller_paid(self):
+        self.act(self.buyer, "dispute", "Changed my mind")
+        self.act(self.staff, "dismiss", "Item matches the listing")
+        self.assertEqual(self.refresh().status, S.COMPLETED)
+        self.assertEqual(self.order.payments.get(kind=Payment.Kind.PAYOUT).status, P.SUCCESSFUL)
+
+    def test_seller_refunds_paid_order_before_hand_over(self):
+        order = place_order(self.buyer, self.listing, 1, SafeZone.objects.first())
+        services.apply_result(services.start_collection(order, "MTN", "256770000002"), P.SUCCESSFUL)
+        self.client.force_login(self.seller)
+        self.client.post(reverse("orders:action", args=[order.reference, "refund"]), {"reason": "Lost it"}, **H)
+        order.refresh_from_db()
+        self.assertEqual(order.status, S.REFUNDED)
+        self.assertEqual(order.payments.get(kind=Payment.Kind.REFUND).status, P.SUCCESSFUL)
+
+    def test_failed_payout_can_be_retried_by_staff_only(self):
+        self.seller.phone = "0750000999"
+        self.seller.save()
+        response = self.act(self.buyer, "approve")
+        self.assertEqual(self.refresh().status, S.APPROVED)
+        self.assertContains(self.client.get(response.url, **H), "transfer failed")
+        self.seller.phone = "0750000001"
+        self.seller.save()
+        self.act(self.buyer, "retry")
+        self.assertEqual(self.refresh().status, S.APPROVED)
+        self.act(self.staff, "retry")
+        self.assertEqual(self.refresh().status, S.COMPLETED)
+        self.assertEqual(self.order.payments.filter(kind=Payment.Kind.PAYOUT, status=P.SUCCESSFUL).count(), 1)
+
+    def test_approving_twice_pays_once(self):
+        self.act(self.buyer, "approve")
+        self.act(self.buyer, "approve")
+        self.assertEqual(self.order.payments.filter(kind=Payment.Kind.PAYOUT).count(), 1)
+
+    def test_order_page_shows_money_ledger(self):
+        self.client.force_login(self.buyer)
+        response = self.client.get(self.order.get_absolute_url(), **H)
+        self.assertContains(response, "Payment into escrow")
+        self.assertContains(response, "approve and pay the seller")
