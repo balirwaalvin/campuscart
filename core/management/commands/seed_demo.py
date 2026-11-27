@@ -1,10 +1,18 @@
 """Load sample users and listings for the demo. Safe to run again: it never duplicates."""
 
+import importlib
+
+from django.apps import apps
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from accounts.models import User
 from catalog.models import Category, Listing
+from orders import workflow
+from orders.models import Order, SafeZone
+from orders.services import place_order
+from payments import services as pay
+from payments.models import Payment
 
 DEMO_PASSWORD = "cart12345"
 
@@ -55,6 +63,10 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **options):
+        # Categories and safe zones normally come from migrations; restore them after a database flush.
+        importlib.import_module("catalog.migrations.0002_default_categories").add_categories(apps, None)
+        importlib.import_module("orders.migrations.0002_default_safe_zones").add_zones(apps, None)
+
         users = {}
         for email, first, last, phone, residence, vendor, shop, about, staff in USERS:
             user, created = User.objects.get_or_create(email=email, defaults={
@@ -76,6 +88,42 @@ class Command(BaseCommand):
             })
             made += created
 
+        orders = self.seed_orders(users)
+
         self.stdout.write(self.style.SUCCESS(
-            f"Demo data ready: {len(users)} users, {made} new listings. Password for every demo user: {DEMO_PASSWORD}"
+            f"Demo data ready: {len(users)} users, {made} new listings, {orders} new orders. "
+            f"Password for every demo user: {DEMO_PASSWORD}"
         ))
+
+    def seed_orders(self, users):
+        """One order at each interesting stage, bought by the demo buyer. Only created once."""
+        buyer, admin = users["buyer@ucu.ac.ug"], users["admin@ucu.ac.ug"]
+        if Order.objects.filter(buyer=buyer).exists():
+            return 0
+        zone = SafeZone.objects.filter(is_active=True).first()
+        S = Order.Status
+
+        def buy(title, stage):
+            listing = Listing.objects.get(title=title)
+            order = place_order(buyer, listing, 1, zone, note="Any weekday after 4 pm works for me.")
+            if stage == S.PLACED:
+                return order
+            pay.apply_result(pay.start_collection(order, "MTN", buyer.phone), Payment.Status.SUCCESSFUL)
+            if stage == S.PAID:
+                return order
+            workflow.move(order, S.READY, user=listing.seller)
+            if stage == S.READY:
+                return order
+            if stage == S.DISPUTED:
+                workflow.move(order, S.DISPUTED, user=buyer,
+                              reason="The fan only works on the lowest speed. The listing said three speeds.")
+                return order
+            pay.approve_order(order, buyer)
+            return order
+
+        buy("Calculus: Early Transcendentals", S.COMPLETED)
+        buy("Electric kettle 1.7 L", S.READY)
+        buy("65 W USB-C laptop charger", S.PAID)
+        buy("Principles of Marketing", S.PLACED)
+        buy("Standing fan", S.DISPUTED)
+        return 5

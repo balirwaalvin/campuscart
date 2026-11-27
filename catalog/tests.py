@@ -179,3 +179,6 @@ class SeedDemoTests(TestCase):
         self.assertEqual(User.objects.filter(email="seller@ucu.ac.ug").count(), 1)
         self.assertEqual(Listing.objects.count(), 12)
         self.assertTrue(Listing.objects.available().exists())
+        from orders.models import Order
+        self.assertEqual(sorted(Order.objects.values_list("status", flat=True)),
+                         sorted(["COMPLETED", "READY", "PAID", "PLACED", "DISPUTED"]))
