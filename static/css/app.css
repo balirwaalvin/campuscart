@@ -95,3 +95,4 @@ h1, h2, h3, h4, .brand, .display-font { font-family: "Plus Jakarta Sans", "Inter
 /* Dashboard */
 .stat-label { font-size: .8rem; color: var(--cc-muted); text-transform: uppercase; letter-spacing: .03em; }
 .stat-value { font-family: "Plus Jakarta Sans", "Inter", sans-serif; font-weight: 800; font-size: 1.6rem; color: var(--cc-deep); }
+.bell-count { position: absolute; top: 2px; right: -2px; background: var(--cc-coral); color: #fff; border-radius: 999px; font-size: .65rem; font-weight: 700; padding: .1rem .38rem; }

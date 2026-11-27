@@ -33,6 +33,16 @@
           <li class="nav-item"><a class="nav-link" href="{% url 'catalog:list' %}">Browse</a></li>
           {% if user.is_authenticated %}
             <li class="nav-item"><a class="nav-link" href="{% url 'orders:purchases' %}">My orders</a></li>
+            {% if user.is_staff %}
+              <li class="nav-item dropdown">
+                <button class="nav-link dropdown-toggle btn btn-link" type="button" data-bs-toggle="dropdown" aria-expanded="false">Manage</button>
+                <ul class="dropdown-menu">
+                  <li><a class="dropdown-item" href="{% url 'manage_disputes' %}"><i class="bi bi-shield-exclamation me-2"></i>Disputes</a></li>
+                  <li><a class="dropdown-item" href="{% url 'manage_ledger' %}"><i class="bi bi-journal-text me-2"></i>Transaction ledger</a></li>
+                  <li><a class="dropdown-item" href="{% url 'admin:index' %}"><i class="bi bi-gear me-2"></i>Django admin</a></li>
+                </ul>
+              </li>
+            {% endif %}
             {% if user.is_vendor %}
               <li class="nav-item dropdown">
                 <button class="nav-link dropdown-toggle btn btn-link" type="button" data-bs-toggle="dropdown" aria-expanded="false">My shop</button>
@@ -45,11 +55,16 @@
                   <li><a class="dropdown-item" href="{% url 'accounts:shop' %}"><i class="bi bi-shop me-2"></i>Shop details</a></li>
                 </ul>
               </li>
-            {% else %}
+            {% elif not user.is_staff %}
               <li class="nav-item"><a class="nav-link" href="{% url 'accounts:shop' %}">Start selling</a></li>
             {% endif %}
           {% endif %}
           {% if user.is_authenticated %}
+            <li class="nav-item">
+              <a class="nav-link position-relative px-2" href="{% url 'notifications:list' %}" aria-label="Notifications: {{ unread_count|default:0 }} unread">
+                <i class="bi bi-bell fs-5"></i>{% if unread_count %}<span class="bell-count">{{ unread_count }}</span>{% endif %}
+              </a>
+            </li>
             <li class="nav-item dropdown">
               <button class="nav-link dropdown-toggle btn btn-link user-chip" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                 <span class="avatar" aria-hidden="true">{{ user.first_name|default:user.email|first|upper }}{{ user.last_name|first|upper }}</span>
