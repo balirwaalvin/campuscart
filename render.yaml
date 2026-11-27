@@ -34,3 +34,15 @@ services:
         value: "3600"
       - key: PAYMENT_PROVIDER
         value: simulated
+      # Listing photos on Cloudflare R2. Add the two keys (and the public domain, if any)
+      # in the Render dashboard: Environment tab. Never put them in this file.
+      - key: R2_ACCOUNT_ID
+        value: 4b57c679812476bf27dafdf5c3a3f1fb
+      - key: R2_BUCKET
+        value: campuscart-media
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: R2_PUBLIC_DOMAIN
+        sync: false
