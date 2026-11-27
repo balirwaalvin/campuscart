@@ -89,6 +89,16 @@ h1, h2, h3, h4, .brand, .display-font { font-family: "Plus Jakarta Sans", "Inter
 .sim-phone { width: 300px; background: #111; border-radius: 2.2rem; padding: .9rem; box-shadow: 0 1rem 2rem rgba(0,0,0,.18); }
 .sim-notch { width: 90px; height: 16px; background: #000; border-radius: 0 0 .7rem .7rem; margin: -.2rem auto .5rem; }
 .sim-screen { background: linear-gradient(160deg, #0E3B36, #1E8C78); color: #fff; border-radius: 1.6rem; padding: 1.2rem; min-height: 420px; }
+.sim-phone.mtn .sim-screen { background: linear-gradient(160deg, #2B2B2B, #4A4200); }
+.sim-phone.airtel .sim-screen { background: linear-gradient(160deg, #3A0A0A, #8A1010); }
+.sim-sms { background: #fff; color: var(--cc-ink); border-radius: 1rem 1rem 1rem .2rem; padding: .9rem 1rem; font-size: .9rem; }
+.sim-sms.failed { border-left: 0; background: #FFE9E3; }
+.pay-steps li { display: flex; align-items: center; gap: .7rem; padding: .45rem 0; color: var(--cc-muted); }
+.pay-steps .dot { width: 30px; height: 30px; border-radius: 50%; background: #E3ECE8; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: .85rem; flex-shrink: 0; }
+.pay-steps li.done { color: var(--cc-deep); }
+.pay-steps li.done .dot { background: var(--cc-teal); color: #fff; }
+.pay-steps li.current { color: var(--cc-deep); font-weight: 600; }
+.pay-steps li.current .dot { background: var(--cc-amber); color: var(--cc-deep); }
 .sim-prompt { background: rgba(255,255,255,.12); border-radius: 1rem; padding: 1rem; }
 .nav-pills { --bs-nav-pills-link-active-bg: var(--cc-teal); --bs-nav-link-color: var(--cc-teal); --bs-nav-link-hover-color: var(--cc-deep); }
 
