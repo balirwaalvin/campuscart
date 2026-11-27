@@ -110,12 +110,12 @@ class VendorListingTests(TestCase):
             response = self.client.post(reverse("catalog:create"), {
                 "title": "Kettle", "category": Category.objects.get(slug="hostel-equipment").pk,
                 "condition": "GOOD", "price": 30000, "quantity": 1, "description": "1.7 litres",
-                "photo": SimpleUploadedFile("kettle.png", png_bytes(), content_type="image/png"),
+                "new_photos": SimpleUploadedFile("kettle.png", png_bytes(), content_type="image/png"),
             }, **H)
         listing = Listing.objects.get(title="Kettle")
         self.assertRedirects(response, listing.get_absolute_url())
         self.assertEqual(listing.seller, self.seller)
-        self.assertTrue(listing.photo.name.startswith("listings/"))
+        self.assertTrue(listing.cover.image.name.startswith("listings/"))
 
     def test_price_below_minimum_rejected(self):
         self.client.force_login(self.seller)

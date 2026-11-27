@@ -1,4 +1,4 @@
-"""Tests for photo storage on Cloudflare R2, photo clean-up and the demo cover images."""
+"""Tests for photo storage on Cloudflare R2, listing photos (up to five) and the demo images."""
 
 import io
 
@@ -10,7 +10,7 @@ from PIL import Image
 
 from accounts.models import User
 from catalog.images import prepare_photo
-from catalog.models import Category, Listing
+from catalog.models import Category, Listing, ListingPhoto
 from config.storage import r2_storage
 
 H = {"HTTP_HOST": "localhost"}
@@ -75,57 +75,111 @@ class PhotoPreparationTests(TestCase):
 
 
 class ListingPhotoTests(TestCase):
+    """Uploading up to five photos at once, removing them and choosing the cover."""
+
     def setUp(self):
         self.seller = User.objects.create_user(email="seller@ucu.ac.ug", password="x", email_verified=True,
                                                is_vendor=True, shop_name="Shop", phone="0770000001")
         self.client.force_login(self.seller)
         self.category = Category.objects.get(slug="electronics")
 
-    def post(self, url, photo=None, **extra):
+    def post(self, url, photos=(), **extra):
         data = {"title": "Laptop", "category": self.category.pk, "condition": "GOOD", "price": 500000,
                 "quantity": 1, "description": "Core i5", **extra}
-        if photo is not None:
-            data["photo"] = photo
+        if photos:
+            data["new_photos"] = list(photos)
         return self.client.post(url, data, **H)
 
-    def test_uploaded_photo_is_cleaned_before_storage(self):
-        self.post(reverse("catalog:create"), photo_upload())
-        listing = Listing.objects.get()
-        self.assertTrue(listing.photo.name.startswith("listings/"))
-        with listing.photo.open() as f, Image.open(f) as image:
+    def create(self, count):
+        self.post(reverse("catalog:create"), [photo_upload(size=(800 + i, 600), exif=False) for i in range(count)])
+        return Listing.objects.get()
+
+    def edit(self, listing, photos=(), **extra):
+        return self.post(reverse("catalog:edit", args=[listing.pk]), photos, **extra)
+
+    def test_three_photos_uploaded_at_once(self):
+        listing = self.create(3)
+        self.assertEqual(list(listing.photos.values_list("position", flat=True)), [0, 1, 2])
+        self.assertEqual(listing.cover, listing.photos.first())
+
+    def test_uploaded_photos_are_cleaned_before_storage(self):
+        self.post(reverse("catalog:create"), [photo_upload()])
+        photo = Listing.objects.get().cover
+        self.assertTrue(photo.image.name.startswith("listings/"))
+        with photo.image.open() as f, Image.open(f) as image:
             self.assertEqual(max(image.size), 1600)
             self.assertEqual(len(image.getexif()), 0)
 
+    def test_more_than_five_photos_rejected(self):
+        response = self.post(reverse("catalog:create"), [photo_upload(size=(300, 200), exif=False) for _ in range(6)])
+        self.assertContains(response, "at most 5 photos")
+        self.assertFalse(Listing.objects.exists())
+
+    def test_total_limit_counts_existing_photos(self):
+        listing = self.create(4)
+        response = self.edit(listing, [photo_upload(size=(300, 200), exif=False) for _ in range(2)])
+        self.assertContains(response, "You can add 1 more")
+        self.assertEqual(listing.photos.count(), 4)
+
+    def test_remove_and_add_in_one_edit(self):
+        listing = self.create(5)
+        first, second = listing.photos.all()[:2]
+        with self.captureOnCommitCallbacks(execute=True):
+            self.edit(listing, [photo_upload(size=(300, 200), exif=False)], remove_photos=[second.pk],
+                      cover_photo=first.pk)
+        self.assertEqual(listing.photos.count(), 5)
+        self.assertFalse(listing.photos.filter(pk=second.pk).exists())
+        self.assertFalse(second.image.storage.exists(second.image.name))
+        self.assertEqual(list(listing.photos.values_list("position", flat=True)), [0, 1, 2, 3, 4])
+
+    def test_choose_a_different_cover(self):
+        listing = self.create(3)
+        third = listing.photos.all()[2]
+        self.edit(listing, cover_photo=third.pk)
+        self.assertEqual(Listing.objects.get().cover, third)
+
+    def test_cover_cannot_also_be_removed(self):
+        listing = self.create(2)
+        cover = listing.cover
+        response = self.edit(listing, cover_photo=cover.pk, remove_photos=[cover.pk])
+        self.assertContains(response, "also be removed")
+        self.assertTrue(listing.photos.filter(pk=cover.pk).exists())
+
+    def test_editing_without_new_photos_keeps_them(self):
+        listing = self.create(2)
+        names = list(listing.photos.values_list("image", flat=True))
+        self.edit(listing, price=450000, cover_photo=listing.cover.pk)
+        listing.refresh_from_db()
+        self.assertEqual((list(listing.photos.values_list("image", flat=True)), listing.price), (names, 450000))
+
     def test_not_an_image_is_rejected(self):
         bad = SimpleUploadedFile("x.jpg", b"not a picture", content_type="image/jpeg")
-        response = self.post(reverse("catalog:create"), bad)
+        response = self.post(reverse("catalog:create"), [bad])
         self.assertEqual(response.status_code, 200)
         self.assertFalse(Listing.objects.exists())
 
-    def test_replacing_a_photo_deletes_the_old_file(self):
-        self.post(reverse("catalog:create"), photo_upload(size=(800, 600)))
-        listing = Listing.objects.get()
-        old_name = listing.photo.name
-        self.post(reverse("catalog:edit", args=[listing.pk]), photo_upload(size=(900, 600)))
-        listing.refresh_from_db()
-        self.assertNotEqual(listing.photo.name, old_name)
-        self.assertFalse(listing.photo.storage.exists(old_name))
-        self.assertTrue(listing.photo.storage.exists(listing.photo.name))
+    def test_cannot_remove_another_vendors_photo(self):
+        theirs = self.create(1)
+        other = User.objects.create_user(email="other@ucu.ac.ug", password="x", email_verified=True,
+                                         is_vendor=True, shop_name="Other", phone="0770000002")
+        self.client.force_login(other)
+        response = self.edit(theirs, remove_photos=[theirs.cover.pk])
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(theirs.photos.count(), 1)
 
-    def test_editing_without_new_photo_keeps_it(self):
-        self.post(reverse("catalog:create"), photo_upload(size=(800, 600)))
-        listing = Listing.objects.get()
-        name = listing.photo.name
-        self.post(reverse("catalog:edit", args=[listing.pk]), price=450000)
-        listing.refresh_from_db()
-        self.assertEqual((listing.photo.name, listing.price), (name, 450000))
-        self.assertTrue(listing.photo.storage.exists(name))
+    def test_gallery_and_card_show_all_photos(self):
+        listing = self.create(3)
+        page = self.client.get(listing.get_absolute_url(), **H).content.decode()
+        self.assertEqual(page.count('class="carousel-item'), 3)
+        self.assertIn("Show photo 3", page)
+        self.assertIn("bi-images", self.client.get(reverse("catalog:list"), **H).content.decode())
 
 
 class DemoCoverTests(TestCase):
-    def test_seed_gives_demo_listings_cover_images_once(self):
+    def test_seed_adds_covers_and_gallery_photos_once(self):
         call_command("seed_demo", verbosity=0)
-        names = set(Listing.objects.values_list("photo", flat=True))
-        self.assertEqual(Listing.objects.filter(photo="").count(), 0)
+        self.assertFalse(Listing.objects.filter(photos__isnull=True).exists())
+        self.assertEqual(Listing.objects.get(title="HP EliteBook 840 G3 laptop").photos.count(), 4)
+        names = set(ListingPhoto.objects.values_list("image", flat=True))
         call_command("seed_demo", verbosity=0)
-        self.assertEqual(set(Listing.objects.values_list("photo", flat=True)), names)
+        self.assertEqual(set(ListingPhoto.objects.values_list("image", flat=True)), names)
