@@ -98,6 +98,13 @@ class Command(BaseCommand):
             f"Password for every demo user: {DEMO_PASSWORD}"
         ))
 
+    @staticmethod
+    def pay(order, network, phone):
+        """Pay for an order through the simulated phone, without the waiting."""
+        payment = pay.start_collection(order, network, phone)
+        pay.submit_pin(payment, "1234")
+        return pay.settle_now(payment)
+
     def seed_orders(self, users):
         """One order at each interesting stage, bought by the demo buyer. Only created once."""
         buyer, admin = users["buyer@ucu.ac.ug"], users["admin@ucu.ac.ug"]
@@ -111,7 +118,7 @@ class Command(BaseCommand):
             order = place_order(buyer, listing, 1, zone, note="Any weekday after 4 pm works for me.")
             if stage == S.PLACED:
                 return order
-            pay.apply_result(pay.start_collection(order, "MTN", buyer.phone), Payment.Status.SUCCESSFUL)
+            self.pay(order, "MTN", buyer.phone)
             if stage == S.PAID:
                 return order
             workflow.move(order, S.READY, user=listing.seller)
@@ -121,7 +128,7 @@ class Command(BaseCommand):
                 workflow.move(order, S.DISPUTED, user=buyer,
                               reason="The fan only works on the lowest speed. The listing said three speeds.")
                 return order
-            pay.approve_order(order, buyer)
+            pay.settle_now(pay.approve_order(order, buyer))
             return order
 
         buy("Calculus: Early Transcendentals", S.COMPLETED)
@@ -158,9 +165,9 @@ class Command(BaseCommand):
             Listing.objects.filter(pk=listing.pk).update(quantity=listing.quantity + 1)
             listing.refresh_from_db()
             order = place_order(buyer, listing, 1, zone)
-            pay.apply_result(pay.start_collection(order, "AIRTEL", buyer.phone), Payment.Status.SUCCESSFUL)
+            self.pay(order, "AIRTEL", buyer.phone)
             workflow.move(order, Order.Status.READY, user=listing.seller)
-            pay.approve_order(order, buyer)
+            pay.settle_now(pay.approve_order(order, buyer))
             placed = now - timedelta(days=days_ago, hours=6)
             Order.objects.filter(pk=order.pk).update(
                 created_at=placed, paid_at=placed + timedelta(minutes=5), ready_at=placed + timedelta(hours=2),
