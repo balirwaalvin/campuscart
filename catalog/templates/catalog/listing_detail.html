@@ -9,11 +9,32 @@
   <div class="row g-4">
     <div class="col-lg-7">
       <div class="cc-card overflow-hidden">
-        {% if listing.photo %}
-          <img src="{{ listing.photo.url }}" alt="{{ listing.title }}" class="w-100" style="max-height:480px;object-fit:contain;background:#EEF4F1">
+        {% with photos=listing.photos.all %}{% if photos %}
+          <div id="gallery" class="carousel slide" data-bs-ride="false">
+            <div class="carousel-inner">
+              {% for photo in photos %}
+              <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                <img src="{{ photo.image.url }}" alt="{{ listing.title }}, photo {{ forloop.counter }} of {{ photos|length }}" class="d-block w-100 gallery-main" {% if not forloop.first %}loading="lazy"{% endif %}>
+              </div>
+              {% endfor %}
+            </div>
+            {% if photos|length > 1 %}
+            <button class="carousel-control-prev" type="button" data-bs-target="#gallery" data-bs-slide="prev"><span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Previous photo</span></button>
+            <button class="carousel-control-next" type="button" data-bs-target="#gallery" data-bs-slide="next"><span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Next photo</span></button>
+            {% endif %}
+          </div>
+          {% if photos|length > 1 %}
+          <div class="d-flex gap-2 p-2 gallery-thumbs">
+            {% for photo in photos %}
+              <button type="button" data-bs-target="#gallery" data-bs-slide-to="{{ forloop.counter0 }}" class="{% if forloop.first %}active{% endif %}" aria-label="Show photo {{ forloop.counter }}" {% if forloop.first %}aria-current="true"{% endif %}>
+                <img src="{{ photo.image.url }}" alt="" loading="lazy">
+              </button>
+            {% endfor %}
+          </div>
+          {% endif %}
         {% else %}
           <div class="listing-thumb-placeholder" style="font-size:6rem;border-radius:0" aria-hidden="true"><i class="bi bi-{{ listing.category.icon }}"></i></div>
-        {% endif %}
+        {% endif %}{% endwith %}
       </div>
       <div class="cc-card p-4 mt-4 d-none d-lg-block">
         <h2 class="h5">Description</h2>
@@ -88,4 +109,20 @@
   </div>
   {% endif %}
 </div>
+{% endblock %}
+{% block extra_js %}
+<script>
+  // Keep the thumbnail strip in step with the gallery.
+  (function () {
+    const gallery = document.getElementById("gallery");
+    if (!gallery) return;
+    const thumbs = document.querySelectorAll(".gallery-thumbs button");
+    gallery.addEventListener("slid.bs.carousel", (event) => {
+      thumbs.forEach((thumb, i) => {
+        thumb.classList.toggle("active", i === event.to);
+        if (i === event.to) thumb.setAttribute("aria-current", "true"); else thumb.removeAttribute("aria-current");
+      });
+    });
+  })();
+</script>
 {% endblock %}

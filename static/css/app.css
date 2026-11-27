@@ -114,3 +114,10 @@ h1, h2, h3, h4, .brand, .display-font { font-family: "Plus Jakarta Sans", "Inter
 .star-input label { color: #D5DEDA; cursor: pointer; }
 .star-input label:hover, .star-input label:hover ~ label, .star-input label:has(input:checked), .star-input label:has(input:checked) ~ label { color: var(--cc-amber); }
 .star-input label:has(input:focus-visible) { outline: 2px solid var(--cc-teal); border-radius: 4px; }
+
+/* Listing gallery */
+.gallery-main { max-height: 480px; object-fit: contain; background: var(--cc-mint); }
+.gallery-thumbs button { border: 2px solid transparent; border-radius: .6rem; padding: 0; background: none; width: 72px; flex-shrink: 0; overflow: hidden; }
+.gallery-thumbs button.active, .gallery-thumbs button:hover { border-color: var(--cc-teal); }
+.gallery-thumbs img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.carousel-control-prev-icon, .carousel-control-next-icon { background-color: rgba(14, 59, 54, .55); border-radius: 50%; background-size: 55%; width: 2.4rem; height: 2.4rem; }
