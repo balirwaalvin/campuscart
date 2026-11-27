@@ -61,6 +61,7 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "auditlog.middleware.AuditlogMiddleware",
+    "payments.middleware.SettleDuePaymentsMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -143,6 +144,16 @@ DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "CampusCart <no-reply@
 
 # Payments: "simulated" needs no keys and is the default for the prototype.
 PAYMENT_PROVIDER = os.environ.get("PAYMENT_PROVIDER", "simulated")
+# The simulated MTN / Airtel service, in seconds. "min,max" picks a random delay in that range.
+def env_range(name, default):
+    low, _, high = os.environ.get(name, default).partition(",")
+    return (int(low), int(high or low))
+
+
+SIMULATED_PROCESSING_SECONDS = env_range("SIMULATED_PROCESSING_SECONDS", "5,12")  # After the PIN.
+SIMULATED_TRANSFER_SECONDS = env_range("SIMULATED_TRANSFER_SECONDS", "6,15")  # Payouts and refunds.
+SIMULATED_PIN_TIMEOUT_SECONDS = int(os.environ.get("SIMULATED_PIN_TIMEOUT_SECONDS", "120"))
+
 # Housekeeping (see the cancel_unpaid_orders and remind_handovers commands).
 UNPAID_ORDER_HOURS = int(os.environ.get("UNPAID_ORDER_HOURS", "24"))
 HANDOVER_REMINDER_DAYS = int(os.environ.get("HANDOVER_REMINDER_DAYS", "3"))
@@ -177,3 +188,5 @@ X_FRAME_OPTIONS = "DENY"
 # Tests only: a fast password hasher.
 if len(sys.argv) > 1 and sys.argv[1] == "test":
     PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
+    # Tests settle simulated payments at once unless a test asks for a delay.
+    SIMULATED_PROCESSING_SECONDS = SIMULATED_TRANSFER_SECONDS = (0, 0)
