@@ -1,6 +1,6 @@
 # Deploying CampusCart: Render, with Cloudflare in front
 
-**Live addresses:** https://campuscart.treez.tech (Cloudflare DNS record `campuscart` → `campuscart.onrender.com`, DNS only, like `pdm.treez.tech`) and https://campuscart.onrender.com. Both are already allowed in `render.yaml`.
+**Live addresses:** https://campuscart.treez.tech (Cloudflare DNS record `campuscart` → `campuscart-ishl.onrender.com`, DNS only, like `pdm.treez.tech`) and https://campuscart-ishl.onrender.com. Both are already allowed in `render.yaml`.
 
 The app runs on **Render's free plan** (one web service and one free PostgreSQL database, from `render.yaml`).
 **Cloudflare** sits in front for your domain's DNS, HTTPS and caching of static files. This costs nothing.
@@ -13,7 +13,7 @@ The app runs on **Render's free plan** (one web service and one free PostgreSQL 
    - the web service `campuscart` and the database `campuscart-db`;
    - every setting the app needs (a random `SECRET_KEY`, `DEBUG=False`, the simulated payment provider, HTTPS settings).
 4. Click **Apply**. The first build installs packages, sets up the database, loads the demo data (`seed_demo`) and runs the housekeeping commands. It takes a few minutes.
-5. Open `https://campuscart.onrender.com` (Render shows the exact address). Sign in with a demo account, for example `buyer@ucu.ac.ug` / `cart12345`.
+5. Open `https://campuscart-ishl.onrender.com` (Render shows the exact address). Sign in with a demo account, for example `buyer@ucu.ac.ug` / `cart12345`.
 
 After this, **every push to `main` redeploys automatically**.
 
@@ -21,9 +21,9 @@ After this, **every push to `main` redeploys automatically**.
 
 You need a domain whose DNS is managed by Cloudflare (for example a subdomain such as `campuscart.<your-domain>`).
 
-1. **Render:** open the `campuscart` service → **Settings → Custom Domains → Add Custom Domain**, and enter `campuscart.<your-domain>`. Render shows the target to point it at (usually `campuscart.onrender.com`).
+1. **Render:** open the `campuscart` service → **Settings → Custom Domains → Add Custom Domain**, and enter `campuscart.<your-domain>`. Render shows the target to point it at (usually `campuscart-ishl.onrender.com`).
 2. **Cloudflare:** open your domain → **DNS → Records → Add record**:
-   - Type `CNAME`, name `campuscart`, target `campuscart.onrender.com`.
+   - Type `CNAME`, name `campuscart`, target `campuscart-ishl.onrender.com`.
    - Set **Proxy status** to **DNS only** (grey cloud) for now.
 3. **Render:** wait until the custom domain shows **Verified** and the certificate is issued (usually a few minutes).
 4. **Cloudflare:** switch the record to **Proxied** (orange cloud).
