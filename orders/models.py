@@ -120,3 +120,23 @@ class OrderEvent(models.Model):
 auditlog.register(SafeZone)
 auditlog.register(Order)
 auditlog.register(OrderEvent)
+
+
+class Review(models.Model):
+    """The buyer's rating of the seller after a completed order."""
+
+    order = models.OneToOneField(Order, on_delete=models.CASCADE, related_name="review")
+    seller = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="reviews")
+    rating = models.PositiveSmallIntegerField(choices=[(i, f"{i} star{'s' if i > 1 else ''}") for i in range(5, 0, -1)])
+    comment = models.CharField(max_length=300, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [models.CheckConstraint(condition=models.Q(rating__gte=1, rating__lte=5), name="rating_1_to_5")]
+
+    def __str__(self):
+        return f"{self.rating}/5 for {self.seller} on {self.order.reference}"
+
+
+auditlog.register(Review)
