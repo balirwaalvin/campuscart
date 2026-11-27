@@ -57,6 +57,57 @@
             <button class="btn btn-primary"><i class="bi bi-geo-alt me-1"></i>Ready for hand-over</button>
           </form>
         {% endif %}
+
+        {% if "APPROVED" in targets and is_buyer %}
+          <div class="d-flex flex-wrap gap-2 mt-3">
+            <form method="post" action="{% url 'orders:action' order.reference 'approve' %}">{% csrf_token %}
+              <button class="btn btn-primary btn-lg"><i class="bi bi-check2-circle me-1"></i>I've inspected it: approve and pay the seller</button>
+            </form>
+          </div>
+        {% endif %}
+
+        {% if "DISPUTED" in targets %}
+          <details class="mt-3" {% if order.status == "READY" %}open{% endif %}>
+            <summary class="text-danger small fw-semibold">{% if order.status == "READY" %}Something wrong with the item? Reject it{% else %}The seller hasn't turned up? Raise a dispute{% endif %}</summary>
+            <form method="post" action="{% url 'orders:action' order.reference 'dispute' %}" class="mt-2">{% csrf_token %}
+              <label class="form-label small" for="dispute-reason">What's wrong? An administrator will read this.</label>
+              <textarea name="reason" id="dispute-reason" rows="3" class="form-control mb-2" required placeholder="e.g. Pages 40 to 80 are missing"></textarea>
+              <button class="btn btn-outline-danger btn-sm">Reject and raise a dispute</button>
+            </form>
+          </details>
+        {% endif %}
+
+        {% if "REFUNDED" in targets and order.status == "PAID" and is_seller %}
+          <details class="mt-3">
+            <summary class="text-danger small">Can't sell it after all? Refund the buyer</summary>
+            <form method="post" action="{% url 'orders:action' order.reference 'refund' %}" class="mt-2">{% csrf_token %}
+              <label class="form-label small" for="refund-reason">Tell the buyer why</label>
+              <textarea name="reason" id="refund-reason" rows="2" class="form-control mb-2" required></textarea>
+              <button class="btn btn-outline-danger btn-sm">Refund {{ order.amount|ugx }}</button>
+            </form>
+          </details>
+        {% endif %}
+
+        {% if order.status == "DISPUTED" and user.is_staff %}
+          <div class="border rounded-3 p-3 mt-3 bg-light">
+            <h3 class="h6"><i class="bi bi-shield-exclamation me-1"></i>Resolve this dispute</h3>
+            <form method="post" class="mt-2">{% csrf_token %}
+              <label class="form-label small" for="decision-reason">Decision note (shown to both parties)</label>
+              <textarea name="reason" id="decision-reason" rows="2" class="form-control mb-2" required></textarea>
+              <div class="d-flex flex-wrap gap-2">
+                <button formaction="{% url 'orders:action' order.reference 'refund' %}" class="btn btn-sm btn-danger">Uphold: refund the buyer</button>
+                <button formaction="{% url 'orders:action' order.reference 'dismiss' %}" class="btn btn-sm btn-outline-primary">Dismiss: pay the seller</button>
+              </div>
+            </form>
+          </div>
+        {% endif %}
+
+        {% if user.is_staff and release_failed %}
+          <form method="post" action="{% url 'orders:action' order.reference 'retry' %}" class="mt-3">{% csrf_token %}
+            <button class="btn btn-sm btn-warning"><i class="bi bi-arrow-repeat me-1"></i>Retry the {% if order.status == "APPROVED" %}payout{% else %}refund{% endif %}</button>
+          </form>
+        {% endif %}
+
         {% if "CANCELLED" in targets %}
           <details class="mt-3">
             <summary class="text-danger small">Cancel this order</summary>
@@ -108,6 +159,19 @@
       <div class="cc-card-mint p-4 d-flex gap-3">
         <span class="icon-badge sm amber"><i class="bi bi-lock"></i></span>
         <p class="small mb-0"><strong>{{ order.amount|ugx }} is held in escrow.</strong> It is only released to the seller when the buyer approves the item.</p>
+      </div>
+      {% endif %}
+      {% if payments %}
+      <div class="cc-card p-4 mt-4">
+        <h2 class="h5 mb-3">Money</h2>
+        <ul class="list-unstyled mb-0 d-grid gap-2 small">
+          {% for p in payments %}
+          <li class="d-flex justify-content-between gap-2">
+            <span><i class="bi bi-{% if p.kind == 'COLLECTION' %}box-arrow-in-down{% elif p.kind == 'PAYOUT' %}box-arrow-up-right{% else %}arrow-counterclockwise{% endif %} me-1"></i>{{ p.get_kind_display }}<br><span class="text-muted">{{ p.network_short }} {{ p.phone|phone }} · {{ p.created_at|date:"j M, H:i" }}</span>{% if p.failure_reason %}<br><span class="text-danger">{{ p.failure_reason }}</span>{% endif %}</span>
+            <span class="text-end">{{ p.amount|ugx }}<br><span class="status-pill status-{% if p.status == 'SUCCESSFUL' %}ok{% elif p.status == 'FAILED' %}bad{% else %}wait{% endif %}">{{ p.get_status_display }}</span></span>
+          </li>
+          {% endfor %}
+        </ul>
       </div>
       {% endif %}
     </div>
