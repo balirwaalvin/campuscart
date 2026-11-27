@@ -21,10 +21,31 @@ CampusCart replaces WhatsApp statuses, noticeboards and social media groups with
    python -m venv .venv && source .venv/bin/activate
    pip install -r requirements.txt
    python manage.py migrate
+   python manage.py seed_demo
    python manage.py runserver
    ```
 
-4. Create an administrator with `python manage.py createsuperuser` (use a `@ucu.ac.ug` address).
+4. Sign in with a demo account (below), or create your own administrator with `python manage.py createsuperuser` (use a `@ucu.ac.ug` address).
+
+## Demo accounts
+
+`seed_demo` creates these fictional users. Every password is `cart12345`.
+
+| Email | Who |
+|---|---|
+| `buyer@ucu.ac.ug` | Grace, a student buyer |
+| `seller@ucu.ac.ug` | Brian, sells textbooks (Brian's Book Corner) |
+| `techseller@ucu.ac.ug` | Sarah, sells laptops and electronics (Atim Gadgets) |
+| `hostelseller@ucu.ac.ug` | David, sells hostel equipment (Moving-Out Sale) |
+| `admin@ucu.ac.ug` | Administrator (can open `/admin/`) |
+
+## Features so far
+
+- Sign-up limited to `@ucu.ac.ug` emails, with an email confirmation link. Unconfirmed users cannot buy or sell.
+- Profiles with an MTN or Airtel mobile money number; any verified user can open a shop.
+- Catalogue in four categories with photos, condition, price and stock. Listings stay up until sold out or paused.
+- Browse, keyword search, filters (category, condition, price) and sorting.
+- Vendors list, edit, restock and pause their own items.
 
 Verification emails are printed in the terminal while `EMAIL_BACKEND` is the console backend.
 

@@ -12,10 +12,10 @@ Tick each item in the same commit that finishes it.
 - [x] Tests for sign-up, verification, login and shops
 
 ## Day 2: catalogue
-- [ ] Categories (textbooks, electronics, hostel equipment, other) and listings with photo, condition, price and stock
-- [ ] Browse, keyword search and filters (category, condition, price); listings stay until sold
-- [ ] Vendors create, edit, pause and restock listings
-- [ ] Demo seed data (`seed_demo`) and catalogue tests
+- [x] Categories (textbooks, electronics, hostel equipment, other) and listings with photo, condition, price and stock
+- [x] Browse, keyword search and filters (category, condition, price); listings stay until sold
+- [x] Vendors create, edit, pause and restock listings
+- [x] Demo seed data (`seed_demo`) and catalogue tests
 
 ## Day 3: orders and safe zones
 - [ ] Campus safe zones for hand-overs
