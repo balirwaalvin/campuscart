@@ -115,3 +115,32 @@ def send_refund(order, reason="", payment_only=False):
     if not payment_only and order.status != S.REFUNDED:
         raise PaymentError("Only a refunded order can be paid back.")
     return _send(order, Payment.Kind.REFUND, collection.network, collection.phone)
+
+
+# Order actions that move money. Each makes one workflow change, then pays out or refunds.
+
+def approve_order(order, buyer):
+    """The buyer inspected the item and accepts it: release escrow to the seller."""
+    workflow.move(order, S.APPROVED, user=buyer)
+    return pay_seller(order)
+
+
+def refund_order(order, user, reason):
+    """The seller can't fulfil a paid order, or an administrator upholds a dispute."""
+    workflow.move(order, S.REFUNDED, user=user, reason=reason)
+    return send_refund(order)
+
+
+def dismiss_dispute(order, staff, reason):
+    """An administrator finds for the seller: release escrow to them."""
+    workflow.move(order, S.APPROVED, user=staff, reason=reason)
+    return pay_seller(order)
+
+
+def retry_release(order):
+    """Try a failed payout or refund again (administrators only, from the order page)."""
+    if order.status == S.APPROVED:
+        return pay_seller(order)
+    if order.status == S.REFUNDED:
+        return send_refund(order)
+    raise PaymentError("There is no payout or refund waiting for this order.")
