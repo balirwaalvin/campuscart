@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     "orders",
     "payments",
     "vendors",
+    "notifications",
 ]
 
 MIDDLEWARE = [
@@ -76,6 +77,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "notifications.context_processors.unread_notifications",
             ],
         },
     },
@@ -141,6 +143,10 @@ DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "CampusCart <no-reply@
 
 # Payments: "simulated" needs no keys and is the default for the prototype.
 PAYMENT_PROVIDER = os.environ.get("PAYMENT_PROVIDER", "simulated")
+# Housekeeping (see the cancel_unpaid_orders and remind_handovers commands).
+UNPAID_ORDER_HOURS = int(os.environ.get("UNPAID_ORDER_HOURS", "24"))
+HANDOVER_REMINDER_DAYS = int(os.environ.get("HANDOVER_REMINDER_DAYS", "3"))
+
 # Signs provider callbacks. Falls back to SECRET_KEY when unset.
 PAYMENT_CALLBACK_SECRET = os.environ.get("PAYMENT_CALLBACK_SECRET", "")
 
