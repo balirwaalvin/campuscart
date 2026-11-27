@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}Order {{ order.reference }}{% endblock %}
+{% block content %}
+<div class="container my-4">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+      <p class="small text-muted mb-1">{% if is_seller %}<a href="{% url 'orders:sales' %}">Incoming orders</a>{% else %}<a href="{% url 'orders:purchases' %}">My orders</a>{% endif %} › {{ order.reference }}</p>
+      <h1 class="h3 mb-0">Order {{ order.reference }}</h1>
+    </div>
+    {% include "orders/_status_pill.html" %}
+  </div>
+
+  {% if order.status != "CANCELLED" %}
+  <div class="cc-card p-4 mb-4">
+    <ol class="stepper">
+      {% for step in steps %}
+        <li class="{{ step.state }}"><span class="dot">{% if step.state == "done" %}<i class="bi bi-check-lg"></i>{% else %}{{ forloop.counter }}{% endif %}</span>{{ step.label }}</li>
+      {% endfor %}
+    </ol>
+  </div>
+  {% endif %}
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      {% block next_step %}
+      <div class="cc-card p-4 mb-4">
+        <h2 class="h5 mb-3">What happens next</h2>
+        {% if order.status == "PLACED" %}
+          {% if is_buyer %}
+            <p>Pay with MTN Mobile Money or Airtel Money. Your money is held in escrow until you approve the item.</p>
+            {% block pay_button %}<button class="btn btn-amber" disabled>Pay {{ order.amount|ugx }}</button> <span class="small text-muted ms-2">Checkout opens soon.</span>{% endblock %}
+          {% else %}
+            <p class="mb-0">Waiting for the buyer to pay. You'll be told as soon as the money is in escrow.</p>
+          {% endif %}
+        {% elif order.status == "PAID" %}
+          {% if is_seller %}<p>The buyer has paid and the money is held in escrow. Arrange to meet at <strong>{{ order.safe_zone }}</strong>, then mark the order ready.</p>
+          {% else %}<p class="mb-0">Your money is safe in escrow. The seller will mark the order ready when they can meet you at <strong>{{ order.safe_zone }}</strong>.</p>{% endif %}
+        {% elif order.status == "READY" %}
+          {% if is_buyer %}<p>Meet the seller at <strong>{{ order.safe_zone }}</strong> and inspect the item carefully. Approve it only when you're happy: the seller is paid as soon as you do.</p>
+          {% else %}<p class="mb-0">Meet the buyer at <strong>{{ order.safe_zone }}</strong>. You'll be paid as soon as they approve the item.</p>{% endif %}
+        {% elif order.status == "APPROVED" %}
+          <p class="mb-0">The buyer approved the item. The payout to the seller is being processed.</p>
+        {% elif order.status == "COMPLETED" %}
+          <p class="mb-0">All done. The seller was paid {{ order.amount|ugx }}{% if order.completed_at %} on {{ order.completed_at|date:"j M Y, H:i" }}{% endif %}.</p>
+        {% elif order.status == "DISPUTED" %}
+          <p class="mb-0">This order is disputed and the money stays in escrow while an administrator reviews it.</p>
+        {% elif order.status == "REFUNDED" %}
+          <p class="mb-0">The buyer was refunded {{ order.amount|ugx }}.</p>
+        {% elif order.status == "CANCELLED" %}
+          <p class="mb-0">This order was cancelled before payment. Nobody was charged.</p>
+        {% endif %}
+        {% if order.closed_reason %}<div class="alert alert-light border mt-3 mb-0 small"><strong>Reason:</strong> {{ order.closed_reason }}</div>{% endif %}
+
+        {% if "READY" in targets %}
+          <form method="post" action="{% url 'orders:action' order.reference 'ready' %}" class="mt-3">{% csrf_token %}
+            <button class="btn btn-primary"><i class="bi bi-geo-alt me-1"></i>Ready for hand-over</button>
+          </form>
+        {% endif %}
+        {% if "CANCELLED" in targets %}
+          <details class="mt-3">
+            <summary class="text-danger small">Cancel this order</summary>
+            <form method="post" action="{% url 'orders:action' order.reference 'cancel' %}" class="mt-2">{% csrf_token %}
+              <label class="form-label small" for="cancel-reason">Why are you cancelling?</label>
+              <textarea name="reason" id="cancel-reason" rows="2" class="form-control mb-2" required></textarea>
+              <button class="btn btn-outline-danger btn-sm">Cancel order</button>
+            </form>
+          </details>
+        {% endif %}
+      </div>
+      {% endblock %}
+
+      <div class="cc-card p-4">
+        <h2 class="h5 mb-3">History</h2>
+        <ul class="timeline">
+          {% for event in events %}
+            <li>
+              <div class="fw-semibold">{{ event.get_to_status_display }}</div>
+              <div class="small text-muted">{{ event.created_at|date:"j M Y, H:i" }} · {% if event.actor %}{% if event.actor_id == order.buyer_id %}Buyer{% elif event.actor_id == order.seller_id %}Seller{% else %}Administrator{% endif %}{% else %}CampusCart{% endif %}</div>
+              {% if event.note %}<div class="small">{{ event.note }}</div>{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="cc-card p-4 mb-4">
+        <h2 class="h5 mb-3">Item</h2>
+        <div class="d-flex gap-3">
+          <span class="icon-badge amber"><i class="bi bi-{{ order.listing.category.icon }}"></i></span>
+          <div class="flex-grow-1">
+            <a class="fw-semibold" href="{{ order.listing.get_absolute_url }}">{{ order.title }}</a>
+            <div class="small text-muted">{{ order.quantity }} × {{ order.unit_price|ugx }}</div>
+          </div>
+          <div class="price">{{ order.amount|ugx }}</div>
+        </div>
+        <hr>
+        <dl class="row small mb-0">
+          <dt class="col-5">Buyer</dt><dd class="col-7">{{ order.buyer }}</dd>
+          <dt class="col-5">Seller</dt><dd class="col-7">{{ order.seller.display_shop_name }}</dd>
+          <dt class="col-5">Meet at</dt><dd class="col-7">{{ order.safe_zone }}{% if order.safe_zone.hours %}<br><span class="text-muted">{{ order.safe_zone.hours }}</span>{% endif %}</dd>
+          {% if order.buyer_note %}<dt class="col-5">Buyer's note</dt><dd class="col-7">{{ order.buyer_note }}</dd>{% endif %}
+          <dt class="col-5">Placed</dt><dd class="col-7">{{ order.created_at|date:"j M Y, H:i" }}</dd>
+        </dl>
+      </div>
+      {% if order.money_in_escrow %}
+      <div class="cc-card-mint p-4 d-flex gap-3">
+        <span class="icon-badge sm amber"><i class="bi bi-lock"></i></span>
+        <p class="small mb-0"><strong>{{ order.amount|ugx }} is held in escrow.</strong> It is only released to the seller when the buyer approves the item.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

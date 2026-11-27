@@ -32,8 +32,17 @@
         <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
           <li class="nav-item"><a class="nav-link" href="{% url 'catalog:list' %}">Browse</a></li>
           {% if user.is_authenticated %}
+            <li class="nav-item"><a class="nav-link" href="{% url 'orders:purchases' %}">My orders</a></li>
             {% if user.is_vendor %}
-              <li class="nav-item"><a class="nav-link" href="{% url 'catalog:my_listings' %}">My listings</a></li>
+              <li class="nav-item dropdown">
+                <button class="nav-link dropdown-toggle btn btn-link" type="button" data-bs-toggle="dropdown" aria-expanded="false">My shop</button>
+                <ul class="dropdown-menu">
+                  <li><a class="dropdown-item" href="{% url 'orders:sales' %}"><i class="bi bi-inbox me-2"></i>Incoming orders</a></li>
+                  <li><a class="dropdown-item" href="{% url 'catalog:my_listings' %}"><i class="bi bi-box-seam me-2"></i>My listings</a></li>
+                  <li><a class="dropdown-item" href="{% url 'catalog:create' %}"><i class="bi bi-plus-lg me-2"></i>New listing</a></li>
+                  <li><a class="dropdown-item" href="{% url 'accounts:shop' %}"><i class="bi bi-shop me-2"></i>Shop details</a></li>
+                </ul>
+              </li>
             {% else %}
               <li class="nav-item"><a class="nav-link" href="{% url 'accounts:shop' %}">Start selling</a></li>
             {% endif %}
