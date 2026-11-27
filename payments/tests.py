@@ -1,10 +1,14 @@
 """Tests for checkout, the simulated provider, callbacks and the escrow ledger."""
 
+import io
 import json
+from datetime import timedelta
 
+from django.core.management import call_command
 from django.db import IntegrityError, transaction
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 from accounts.models import User
 from catalog.models import Category, Listing
@@ -166,7 +170,7 @@ class CheckoutPageTests(PaymentTestCase):
                                     {"network": "MTN", "phone": "0772000002"}, **H)
         payment = Payment.objects.get()
         self.assertRedirects(response, reverse("payments:status", args=[payment.reference]))
-        self.assertContains(self.client.get(response.url, **H), "Simulated phone")
+        self.assertContains(self.client.get(response.url, **H), "Enter your PIN to confirm")
         self.client.post(reverse("payments:simulate", args=[payment.reference]),
                          {"decision": "approve", "pin": "12345"}, **H)
         self.assertEqual(self.refresh().status, S.PAID)
@@ -311,3 +315,111 @@ class EscrowPageFlowTests(PaymentTestCase):
         response = self.client.get(self.order.get_absolute_url(), **H)
         self.assertContains(response, "Payment into escrow")
         self.assertContains(response, "approve and pay the seller")
+
+
+def rewind(payment, key):
+    """Pretend the simulated wait (``settle_at`` or ``expires_at``) is already over."""
+    payment.refresh_from_db()
+    payment.provider_state[key] = (timezone.now() - timedelta(seconds=1)).isoformat()
+    Payment.objects.filter(pk=payment.pk).update(provider_state=payment.provider_state)
+    payment.refresh_from_db()
+    return payment
+
+
+@override_settings(SIMULATED_PROCESSING_SECONDS=(30, 30), SIMULATED_TRANSFER_SECONDS=(30, 30))
+class RealisticSimulationTests(PaymentTestCase):
+    """The simulated networks take time, like the real ones."""
+
+    def start(self, phone="256772000002"):
+        return services.start_collection(self.order, "MTN", phone)
+
+    def test_full_journey_prompt_pin_processing_sms(self):
+        payment = self.start()
+        self.assertEqual(payment.stage, "awaiting_pin")
+        self.assertEqual(services.submit_pin(payment, "2468"), "")
+        payment.refresh_from_db()
+        self.assertEqual((payment.status, payment.stage), (P.PENDING, "processing"))
+        self.assertEqual(services.refresh(payment).status, P.PENDING)  # Still processing.
+        self.assertEqual(self.refresh().status, S.PLACED)
+        payment = services.refresh(rewind(payment, "settle_at"))
+        self.assertEqual(payment.status, P.SUCCESSFUL)
+        self.assertIn("You have paid UGX 40,000 to CAMPUSCART ESCROW", payment.sms)
+        self.assertIn("Transaction ID", payment.sms)
+        self.assertEqual(self.refresh().status, S.PAID)
+
+    def test_wrong_pin_three_times_cancels(self):
+        payment = self.start()
+        self.assertIn("2 attempts left", services.submit_pin(payment, "0000"))
+        self.assertIn("1 attempt left", services.submit_pin(payment, "0000"))
+        services.submit_pin(payment, "0000")
+        payment.refresh_from_db()
+        self.assertEqual(payment.status, P.FAILED)
+        self.assertIn("Too many wrong PIN", payment.failure_reason)
+
+    def test_prompt_expires_without_a_pin(self):
+        payment = services.refresh(rewind(self.start(), "expires_at"))
+        self.assertEqual(payment.status, P.FAILED)
+        self.assertIn("expired", payment.failure_reason)
+        self.assertEqual(self.refresh().status, S.PLACED)
+
+    def test_insufficient_funds_fails_after_processing(self):
+        payment = self.start(phone="256772000999")
+        services.submit_pin(payment, "1234")
+        payment.refresh_from_db()
+        self.assertEqual(payment.status, P.PENDING)
+        payment = services.refresh(rewind(payment, "settle_at"))
+        self.assertEqual(payment.status, P.FAILED)
+        self.assertIn("Not enough money", payment.failure_reason)
+
+    def test_payout_waits_then_completes_order(self):
+        payment = self.start()
+        services.submit_pin(payment, "1234")
+        services.refresh(rewind(payment, "settle_at"))
+        workflow.move(self.order, S.READY, user=self.seller)
+        payout = services.approve_order(self.order, self.buyer)
+        self.assertEqual(payout.status, P.PENDING)
+        self.assertEqual(self.refresh().status, S.APPROVED)
+        rewind(payout, "settle_at")
+        call_command("settle_payments", stdout=io.StringIO())
+        payout.refresh_from_db()
+        self.assertEqual(payout.status, P.SUCCESSFUL)
+        self.assertIn("You have received UGX 40,000", payout.sms)
+        self.assertEqual(self.refresh().status, S.COMPLETED)
+
+    def test_status_json_for_buyer_and_seller_only(self):
+        payment = self.start()
+        url = reverse("payments:status_json", args=[payment.reference])
+        self.client.force_login(self.buyer)
+        data = self.client.get(url, **H).json()
+        self.assertEqual(data["stage"], "awaiting_pin")
+        self.assertGreater(data["seconds_left"], 0)
+        self.client.force_login(self.seller)
+        self.assertEqual(self.client.get(url, **H).status_code, 200)
+        stranger = User.objects.create_user(email="x@ucu.ac.ug", password=PASSWORD, email_verified=True)
+        self.client.force_login(stranger)
+        self.assertEqual(self.client.get(url, **H).status_code, 404)
+
+    def test_seller_cannot_enter_the_buyers_pin(self):
+        payment = self.start()
+        self.client.force_login(self.seller)
+        response = self.client.post(reverse("payments:simulate", args=[payment.reference]),
+                                    {"decision": "approve", "pin": "1234"}, **H)
+        self.assertEqual(response.status_code, 404)
+        payment.refresh_from_db()
+        self.assertEqual(payment.stage, "awaiting_pin")
+
+    def test_middleware_settles_due_payments_on_any_request(self):
+        payment = self.start()
+        services.submit_pin(payment, "1234")
+        rewind(payment, "settle_at")
+        from payments import middleware
+        middleware.SettleDuePaymentsMiddleware(lambda r: None).__call__(None)
+        payment.refresh_from_db()
+        self.assertEqual(payment.status, P.SUCCESSFUL)
+
+    def test_pending_payment_page_shows_processing(self):
+        payment = self.start()
+        services.submit_pin(payment, "1234")
+        self.client.force_login(self.buyer)
+        response = self.client.get(reverse("payments:status", args=[payment.reference]), **H)
+        self.assertContains(response, "being processed")
