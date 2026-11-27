@@ -37,6 +37,7 @@ CampusCart replaces WhatsApp statuses, noticeboards and social media groups with
 | `seller@ucu.ac.ug` | Brian, sells textbooks (Brian's Book Corner) |
 | `techseller@ucu.ac.ug` | Sarah, sells laptops and electronics (Atim Gadgets) |
 | `hostelseller@ucu.ac.ug` | David, sells hostel equipment (Moving-Out Sale) |
+| `buyer2@ucu.ac.ug` | Isaac, whose past purchases give the sellers two weeks of sales history |
 | `admin@ucu.ac.ug` | Administrator (can open `/admin/`) |
 
 ## Features so far
@@ -55,6 +56,9 @@ CampusCart replaces WhatsApp statuses, noticeboards and social media groups with
 - Hand-over: the seller marks the order ready; the buyer meets them at the safe zone, inspects the item and either approves it (the seller is paid at once) or rejects it with a reason (a dispute). A seller who can't fulfil a paid order refunds the buyer.
 - Administrators resolve disputes from the order page: uphold (refund the buyer) or dismiss (pay the seller), and can retry a failed payout or refund.
 - Every order page shows its stage, its history and the money movements in escrow.
+
+- Vendor dashboard (`/sell/`): items in stock, orders needing action, sales this week, money in escrow, the order pipeline, low-stock warnings and a Chart.js chart of daily sales.
+- Sales reconciliation (`/sell/reconciliation/`): every collection, payout and refund on the vendor's orders for a date range, with totals and a CSV export.
 
 The demo buyer (`buyer@ucu.ac.ug`) has an order at every stage: completed, ready for hand-over, paid (the seller `techseller@ucu.ac.ug` must mark it ready), awaiting payment, and disputed (for `admin@ucu.ac.ug` to resolve).
 

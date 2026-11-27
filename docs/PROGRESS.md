@@ -36,10 +36,10 @@ Tick each item in the same commit that finishes it.
 - [x] Escrow ledger tests: money is never released twice
 
 ## Day 6: vendor dashboard
-- [ ] Stats: items in stock, open orders, sales this week, money in escrow
-- [ ] Inventory view with low-stock warnings
-- [ ] Order pipeline by stage and Chart.js daily sales chart
-- [ ] Sales reconciliation report and CSV export; payout history
+- [x] Stats: items in stock, open orders, sales this week, money in escrow
+- [x] Inventory view with low-stock warnings
+- [x] Order pipeline by stage and Chart.js daily sales chart
+- [x] Sales reconciliation report and CSV export; payout history
 
 ## Day 7: oversight and notifications
 - [ ] Admin dispute queue: uphold (refund) or dismiss (release)
