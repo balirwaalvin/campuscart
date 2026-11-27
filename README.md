@@ -60,6 +60,10 @@ CampusCart replaces WhatsApp statuses, noticeboards and social media groups with
 - Vendor dashboard (`/sell/`): items in stock, orders needing action, sales this week, money in escrow, the order pipeline, low-stock warnings and a Chart.js chart of daily sales.
 - Sales reconciliation (`/sell/reconciliation/`): every collection, payout and refund on the vendor's orders for a date range, with totals and a CSV export.
 
+- Notifications at every order stage, in the app (the bell) and by email, sent to everyone affected except the person who acted.
+- Administrator pages: a dispute queue (with payouts or refunds that need a retry) at `/manage/disputes/`, and the full transaction ledger with escrow totals at `/manage/ledger/`.
+- Housekeeping commands, run on every deploy: `cancel_unpaid_orders` (unpaid after 24 hours, stock goes back on sale) and `remind_handovers` (nudges after 3 days, at most once a day).
+
 The demo buyer (`buyer@ucu.ac.ug`) has an order at every stage: completed, ready for hand-over, paid (the seller `techseller@ucu.ac.ug` must mark it ready), awaiting payment, and disputed (for `admin@ucu.ac.ug` to resolve).
 
 ## Payments in the prototype

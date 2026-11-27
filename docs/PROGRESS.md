@@ -42,10 +42,10 @@ Tick each item in the same commit that finishes it.
 - [x] Sales reconciliation report and CSV export; payout history
 
 ## Day 7: oversight and notifications
-- [ ] Admin dispute queue: uphold (refund) or dismiss (release)
-- [ ] Transaction ledger for administrators
-- [ ] Email and in-app notifications at each order stage
-- [ ] Management commands: cancel unpaid orders, remind about overdue hand-overs
+- [x] Admin dispute queue: uphold (refund) or dismiss (release)
+- [x] Transaction ledger for administrators
+- [x] Email and in-app notifications at each order stage
+- [x] Management commands: cancel unpaid orders, remind about overdue hand-overs
 
 ## Day 8: polish and demo data
 - [ ] Final seed data that tells the demo story
