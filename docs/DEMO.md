@@ -29,7 +29,7 @@ A 10-minute walk through the whole journey: verified sign-up, buying with mobile
 ## 3. Searchable listings that don't disappear
 
 1. Click **Browse**. Filter by **Laptops and electronics**, then search for `charger`, then sort by price.
-2. Open the **HP EliteBook** listing: condition, price, stock, the seller's verified badge and star rating, and the escrow reminder.
+2. Open the **HP EliteBook** listing: the photo gallery (click the thumbnails), condition, price, stock, the seller's verified badge and star rating, and the escrow reminder.
 
 ## 4. Buy with mobile money (as Grace)
 
@@ -64,7 +64,8 @@ A 10-minute walk through the whole journey: verified sign-up, buying with mobile
 
 1. Sign in as `techseller@ucu.ac.ug` and open **My shop → Dashboard**: items in stock, orders needing action, sales this week, money in escrow, the order pipeline, low-stock warnings and the daily sales chart.
 2. Open **Sales reconciliation**: every collection and payout matched to its order, with totals. Click **CSV** to download it for a spreadsheet.
-3. Open **My listings**: edit a price, restock, or pause an item.
+3. Open **My listings** and edit the **HP EliteBook**: it has four photos. Choose another cover, tick one to remove, and add new photos (several at once, up to five in total; the form previews them and warns when there are too many).
+4. Edit a price, restock, or pause an item.
 
 ## 9. Oversight
 

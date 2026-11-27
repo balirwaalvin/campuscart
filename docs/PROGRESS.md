@@ -73,7 +73,8 @@ Tick each item in the same commit that finishes it.
 - [x] R2 bucket `campuscart-media` and S3-compatible storage settings (signed links, or a public domain)
 - [x] Uploads resized, turned upright and stripped of metadata; replaced photos deleted
 - [x] Generated cover images for demo listings
-- [ ] R2 keys added on Render (owner, in the Cloudflare and Render dashboards)
+- [x] R2 keys added on Render, public image domain `campuscart-media.treez.tech`
+- [x] Up to five photos per listing: upload several at once, previews, choose the cover, remove photos, gallery on the listing page
 
 ## Buffer (Could)
 - [ ] Real MTN MoMo and Airtel Money sandbox adapters

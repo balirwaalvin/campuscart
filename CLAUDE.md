@@ -20,7 +20,7 @@ You are continuing development of **CampusCart**, an integrated campus e-busines
 ## 3. Stack and conventions
 
 - Python 3.12, Django 5.2, server-rendered templates, Bootstrap 5.3.3 and Bootstrap Icons from a CDN. No SPA.
-- Packages: `django-crispy-forms` + `crispy-bootstrap5`, `django-auditlog`, `whitenoise` (`CompressedStaticFilesStorage`, not Manifest), `dj-database-url`, `python-dotenv`, `gunicorn`, `psycopg[binary]`, `Pillow`, `django-storages[s3]` (listing photos on Cloudflare R2 when `R2_*` variables are set, see `config/storage.py`; on disk otherwise and in tests; uploads pass through `catalog/images.prepare_photo`).
+- Packages: `django-crispy-forms` + `crispy-bootstrap5`, `django-auditlog`, `whitenoise` (`CompressedStaticFilesStorage`, not Manifest), `dj-database-url`, `python-dotenv`, `gunicorn`, `psycopg[binary]`, `Pillow`, `django-storages[s3]` (listing photos on Cloudflare R2 when `R2_*` variables are set, see `config/storage.py`; on disk otherwise and in tests; uploads pass through `catalog/images.prepare_photo`). Listings have up to `MAX_PHOTOS` (5) `ListingPhoto`s; the lowest position is the cover (`listing.cover`); prefetch `photos` in list views.
 - Settings come from the environment (`config/settings.py`). `AUTH_USER_MODEL = "accounts.User"` (email login, no username). `TIME_ZONE = "Africa/Kampala"`, `LANGUAGE_CODE = "en-gb"`.
 - Apps: `core` (public pages, staff pages, `seed_demo`), `accounts`, `catalog`, `orders`, `payments`, `vendors`, `notifications`.
 - Access: use `accounts.mixins.VerifiedRequiredMixin` for buying and `VendorRequiredMixin` for selling. Every view that shows an order or listing must check the user is its buyer, its seller or staff.
