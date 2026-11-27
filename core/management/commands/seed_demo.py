@@ -1,15 +1,17 @@
 """Load sample users and listings for the demo. Safe to run again: it never duplicates."""
 
 import importlib
+from datetime import timedelta
 
 from django.apps import apps
 from django.core.management.base import BaseCommand
 from django.db import transaction
+from django.utils import timezone
 
 from accounts.models import User
 from catalog.models import Category, Listing
 from orders import workflow
-from orders.models import Order, SafeZone
+from orders.models import Order, OrderEvent, SafeZone
 from orders.services import place_order
 from payments import services as pay
 from payments.models import Payment
@@ -26,6 +28,7 @@ USERS = [
      "Tested laptops, phones and accessories. Everything checked before sale.", False),
     ("hostelseller@ucu.ac.ug", "David", "Mugisha", "0750000104", "Kinyama hostel", True, "Moving-Out Sale",
      "Final-year student selling hostel kit before graduation.", False),
+    ("buyer2@ucu.ac.ug", "Isaac", "Ssempala", "0750000105", "Bishop Tucker Hall", False, "", "", False),
     ("admin@ucu.ac.ug", "Campus", "Admin", "0770000100", "", False, "", "", True),
 ]
 
@@ -88,7 +91,7 @@ class Command(BaseCommand):
             })
             made += created
 
-        orders = self.seed_orders(users)
+        orders = self.seed_orders(users) + self.seed_sales_history(users)
 
         self.stdout.write(self.style.SUCCESS(
             f"Demo data ready: {len(users)} users, {made} new listings, {orders} new orders. "
@@ -127,3 +130,42 @@ class Command(BaseCommand):
         buy("Principles of Marketing", S.PLACED)
         buy("Standing fan", S.DISPUTED)
         return 5
+
+    # (days ago, listing title) for completed sales, so vendor dashboards have a history.
+    HISTORY = [
+        (13, "Principles of Marketing"), (12, "Scientific calculator (Casio fx-991ES)"),
+        (11, "65 W USB-C laptop charger"), (9, "Database System Concepts (7th edition)"),
+        (8, "65 W USB-C laptop charger"), (6, "Introduction to Algorithms"),
+        (5, "Scientific calculator (Casio fx-991ES)"), (4, "Principles of Marketing"),
+        (3, "65 W USB-C laptop charger"), (2, "Database System Concepts (7th edition)"),
+        (1, "65 W USB-C laptop charger"), (1, "Graduation gown hire set"),
+    ]
+
+    def seed_sales_history(self, users):
+        """Completed, backdated sales by a second buyer. Only created once."""
+        buyer = users["buyer2@ucu.ac.ug"]
+        if Order.objects.filter(buyer=buyer).exists():
+            return 0
+        zone = SafeZone.objects.filter(is_active=True).last()
+        now = timezone.now()
+        for days_ago, title in self.HISTORY:
+            listing = Listing.objects.get(title=title)
+            # Restock first so the history doesn't use up the stock shown in the demo.
+            Listing.objects.filter(pk=listing.pk).update(quantity=listing.quantity + 1)
+            listing.refresh_from_db()
+            order = place_order(buyer, listing, 1, zone)
+            pay.apply_result(pay.start_collection(order, "AIRTEL", buyer.phone), Payment.Status.SUCCESSFUL)
+            workflow.move(order, Order.Status.READY, user=listing.seller)
+            pay.approve_order(order, buyer)
+            placed = now - timedelta(days=days_ago, hours=6)
+            Order.objects.filter(pk=order.pk).update(
+                created_at=placed, paid_at=placed + timedelta(minutes=5), ready_at=placed + timedelta(hours=2),
+                approved_at=placed + timedelta(hours=4), completed_at=placed + timedelta(hours=4, minutes=1),
+            )
+            for i, event in enumerate(order.events.all()):
+                OrderEvent.objects.filter(pk=event.pk).update(created_at=placed + timedelta(hours=i))
+            for payment in order.payments.all():
+                when = placed + (timedelta(minutes=5) if payment.kind == Payment.Kind.COLLECTION
+                                 else timedelta(hours=4, minutes=1))
+                Payment.objects.filter(pk=payment.pk).update(created_at=when, completed_at=when)
+        return len(self.HISTORY)
