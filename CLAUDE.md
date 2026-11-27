@@ -14,7 +14,7 @@ You are continuing development of **CampusCart**, an integrated campus e-busines
 ## 2. Scope rules
 
 - **Prototype with sample data only:** no real people, real student numbers or real phone numbers. The site shows a banner saying it is a prototype with simulated payments and not an official UCU service. Keep it.
-- **Payments are simulated** by default (`PAYMENT_PROVIDER=simulated`). All payment code goes through one provider interface so real MTN/Airtel sandbox adapters can be added later. Never commit API keys or `.env`.
+- **Payments are simulated** by default (`PAYMENT_PROVIDER=simulated`): a phone prompt with PIN, a wrong-PIN rule, prompt expiry, a processing delay and a confirmation SMS, with delays from `SIMULATED_*` settings (zero in tests). Progress lives in `Payment.provider_state`; pending payments are settled by `services.refresh()` via `SettleDuePaymentsMiddleware` and `settle_payments`. All payment code goes through one provider interface (`payments/providers/`) so real MTN/Airtel sandbox adapters can be added later, with keys added on Render. Never commit API keys or `.env`.
 - Escrow money must never be released or refunded twice. Every money movement is a ledger record.
 
 ## 3. Stack and conventions
@@ -22,7 +22,7 @@ You are continuing development of **CampusCart**, an integrated campus e-busines
 - Python 3.12, Django 5.2, server-rendered templates, Bootstrap 5.3.3 and Bootstrap Icons from a CDN. No SPA.
 - Packages: `django-crispy-forms` + `crispy-bootstrap5`, `django-auditlog`, `whitenoise` (`CompressedStaticFilesStorage`, not Manifest), `dj-database-url`, `python-dotenv`, `gunicorn`, `psycopg[binary]`, `Pillow`.
 - Settings come from the environment (`config/settings.py`). `AUTH_USER_MODEL = "accounts.User"` (email login, no username). `TIME_ZONE = "Africa/Kampala"`, `LANGUAGE_CODE = "en-gb"`.
-- Apps: `core` (public pages), `accounts`, `catalog`, `orders`, `payments`, `vendors`.
+- Apps: `core` (public pages, staff pages, `seed_demo`), `accounts`, `catalog`, `orders`, `payments`, `vendors`, `notifications`.
 - Access: use `accounts.mixins.VerifiedRequiredMixin` for buying and `VendorRequiredMixin` for selling. Every view that shows an order or listing must check the user is its buyer, its seller or staff.
 - **Every model is registered with auditlog.** On `User`, exclude `password` and `last_login`.
 - Every module gets a short docstring. User-facing text is in British English. Money is whole Uganda shillings (`PositiveIntegerField`), shown as `UGX 12,000`.
@@ -32,7 +32,7 @@ You are continuing development of **CampusCart**, an integrated campus e-busines
 ## 4. Repository and deploy
 
 - Repo: https://github.com/balirwaalvin/campuscart, branch `main`. CI (`.github/workflows/tests.yml`) runs `check`, `makemigrations --check` and `test` against Postgres 16.
-- Render Blueprint (`render.yaml`): web service `campuscart` and free Postgres `campuscart-db`. `build.sh` installs, collects static and migrates. Every push to `main` redeploys once the Blueprint is connected.
+- Hosting: Render free plan with Cloudflare in front for the domain (DNS, HTTPS "Full (strict)", static caching); see `docs/DEPLOY.md`. Render Blueprint (`render.yaml`): web service `campuscart` and free Postgres `campuscart-db`. `build.sh` installs, collects static, migrates, seeds and runs housekeeping. Every push to `main` redeploys once the Blueprint is connected. A custom domain must be added to `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS`.
 - Git identity (the real email is private and GitHub rejects it):
   ```
   git config user.name "Balirwa Alvin Daniel"

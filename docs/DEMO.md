@@ -35,9 +35,11 @@ A 10-minute walk through the whole journey: verified sign-up, buying with mobile
 
 1. Sign in as `buyer@ucu.ac.ug`. On a listing (for example the **Scientific calculator**), choose a safe zone, add a note and click **Buy now**. The order is placed and the stock is reserved.
 2. Click **Pay**. Show MTN MoMo and Airtel Money; the number is checked against the network.
-3. Click **Pay**. The **simulated phone** shows the mobile money prompt. Enter any 4-digit PIN and press **Send**.
-4. The order is now **Paid, held in escrow**. Point out the progress bar, the history and the **Money** panel.
-5. (Optional) Repeat with a number ending in `999` to show a declined payment: nothing is charged and the buyer can try again.
+3. Click **Pay**. The **simulated phone** shows the mobile money prompt, and the page counts down until the prompt expires.
+4. Type `0000` and press **Send**: "Wrong PIN, 2 attempts left", just like a real wallet.
+5. Type any other 4-digit PIN and press **Send**. The phone says the request is being processed, and the steps on the left move to "processing". Wait a few seconds: the page updates by itself.
+6. The confirmation **SMS** arrives with a transaction ID, and you're taken to the order: **Paid, held in escrow**. Point out the progress bar, the history and the **Money** panel with the SMS.
+7. (Optional) Repeat with a number ending in `999` to show a payment that fails for lack of funds: nothing is charged and the buyer can try again.
 
 ## 5. Hand-over at a campus safe zone
 
@@ -48,8 +50,9 @@ A 10-minute walk through the whole journey: verified sign-up, buying with mobile
 ## 6. Approve: the seller is paid automatically
 
 1. As Grace, click **I've inspected it: approve and pay the seller**.
-2. The order becomes **Completed**. The Money panel shows the payout to the seller's mobile money number.
-3. Rate the seller with stars and a comment. The rating appears on the seller's listings.
+2. A yellow banner says the network is sending the money to the seller. After a few seconds the page refreshes by itself: the order is **Completed**.
+3. Sign in as the seller and open the order: the Money panel shows the payout SMS ("You have received UGX … from CAMPUSCART ESCROW").
+4. As Grace again, rate the seller with stars and a comment. The rating appears on the seller's listings.
 
 ## 7. When something is wrong: disputes
 

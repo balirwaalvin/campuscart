@@ -62,6 +62,13 @@ Tick each item in the same commit that finishes it.
 - [x] Demo script (`docs/DEMO.md`)
 - [ ] README and short user guide
 
+## Extra: realistic payment simulation
+- [x] Phone prompt with PIN, wrong-PIN attempts and prompt expiry
+- [x] Processing delay, then a confirmation SMS with a transaction ID
+- [x] Delayed payouts and refunds; order page updates by itself
+- [x] Settle pending payments without a background worker (middleware and `settle_payments`)
+- [x] Deployment guide for Render with Cloudflare in front (`docs/DEPLOY.md`)
+
 ## Buffer (Could)
 - [ ] Real MTN MoMo and Airtel Money sandbox adapters
 - [ ] Wish list and saved searches
