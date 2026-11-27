@@ -11,7 +11,7 @@ from django.utils import timezone
 from accounts.models import User
 from catalog.models import Category, Listing
 from orders import workflow
-from orders.models import Order, OrderEvent, SafeZone
+from orders.models import Order, OrderEvent, Review, SafeZone
 from orders.services import place_order
 from payments import services as pay
 from payments.models import Payment
@@ -148,7 +148,11 @@ class Command(BaseCommand):
             return 0
         zone = SafeZone.objects.filter(is_active=True).last()
         now = timezone.now()
-        for days_ago, title in self.HISTORY:
+        ratings = [5, 4, 5, 5, 4, 5, 3, 5, 4, 5, 5, 4]
+        comments = ["Exactly as described.", "Quick, friendly hand-over.", "", "Great condition, thank you!", "",
+                    "Arrived on time at the library.", "A bit more worn than the photos.", "", "Would buy again.",
+                    "", "Very honest seller.", ""]
+        for i, (days_ago, title) in enumerate(self.HISTORY):
             listing = Listing.objects.get(title=title)
             # Restock first so the history doesn't use up the stock shown in the demo.
             Listing.objects.filter(pk=listing.pk).update(quantity=listing.quantity + 1)
@@ -168,4 +172,5 @@ class Command(BaseCommand):
                 when = placed + (timedelta(minutes=5) if payment.kind == Payment.Kind.COLLECTION
                                  else timedelta(hours=4, minutes=1))
                 Payment.objects.filter(pk=payment.pk).update(created_at=when, completed_at=when)
+            Review.objects.create(order=order, seller=listing.seller, rating=ratings[i], comment=comments[i])
         return len(self.HISTORY)
