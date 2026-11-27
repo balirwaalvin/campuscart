@@ -160,6 +160,8 @@ GitHub Actions runs the same checks against PostgreSQL 16 on every push.
 
 ## Deploy
 
+Live at **https://campuscart.treez.tech** (also https://campuscart.onrender.com).
+
 CampusCart runs on Render's free plan with Cloudflare in front for the domain. `render.yaml` is a Render Blueprint (one web service and one free PostgreSQL database); `build.sh` installs packages, collects static files, migrates, loads the demo data and runs the housekeeping commands. Every push to `main` redeploys.
 
 Step-by-step instructions, including the Cloudflare DNS and SSL settings: [`docs/DEPLOY.md`](docs/DEPLOY.md).

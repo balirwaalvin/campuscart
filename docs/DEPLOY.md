@@ -1,5 +1,7 @@
 # Deploying CampusCart: Render, with Cloudflare in front
 
+**Live addresses:** https://campuscart.treez.tech (Cloudflare DNS record `campuscart` → `campuscart.onrender.com`, DNS only, like `pdm.treez.tech`) and https://campuscart.onrender.com. Both are already allowed in `render.yaml`.
+
 The app runs on **Render's free plan** (one web service and one free PostgreSQL database, from `render.yaml`).
 **Cloudflare** sits in front for your domain's DNS, HTTPS and caching of static files. This costs nothing.
 
