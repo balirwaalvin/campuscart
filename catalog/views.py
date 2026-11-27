@@ -80,6 +80,9 @@ class ListingDetailView(DetailView):
         context = super().get_context_data(**kwargs)
         listing = self.object
         context["is_owner"] = self.request.user == listing.seller
+        if listing.is_available:
+            from orders.forms import OrderForm
+            context["order_form"] = OrderForm(listing=listing)
         context["more_from_seller"] = (Listing.objects.available().filter(seller=listing.seller)
                                        .exclude(pk=listing.pk)[:4])
         return context
