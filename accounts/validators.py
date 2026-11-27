@@ -49,3 +49,10 @@ def detect_network(phone):
     if local in AIRTEL_PREFIXES:
         return "AIRTEL"
     return ""
+
+
+def local_phone(phone):
+    """Show 256772123456 as 0772 123456."""
+    if phone and phone.startswith("256") and len(phone) == 12:
+        return f"0{phone[3:6]} {phone[6:]}"
+    return phone or ""

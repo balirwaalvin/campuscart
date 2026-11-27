@@ -15,3 +15,10 @@ def ugx(value):
         return f"UGX {intcomma(int(value))}"
     except (TypeError, ValueError):
         return value
+
+
+@register.filter
+def phone(value):
+    """Show a stored number as 0772 123456."""
+    from accounts.validators import local_phone
+    return local_phone(value)
