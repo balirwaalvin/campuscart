@@ -42,6 +42,8 @@ class Payment(models.Model):
                                  help_text="Our reference, sent to the provider.")
     provider_reference = models.CharField(max_length=64, blank=True)
     failure_reason = models.CharField(max_length=255, blank=True)
+    provider_state = models.JSONField(default=dict, blank=True,
+                                      help_text="Provider-specific progress, e.g. the simulated phone's stage.")
     created_at = models.DateTimeField(auto_now_add=True)
     completed_at = models.DateTimeField(null=True, blank=True)
 
@@ -64,6 +66,27 @@ class Payment(models.Model):
     @property
     def is_pending(self):
         return self.status == self.Status.PENDING
+
+    @property
+    def stage(self):
+        """Where a payment is: awaiting_pin, processing, done or failed."""
+        if self.status == self.Status.SUCCESSFUL:
+            return "done"
+        if self.status == self.Status.FAILED:
+            return "failed"
+        return self.provider_state.get("stage", "processing")
+
+    @property
+    def status_label(self):
+        """A friendlier status for screens: says what a pending payment is waiting for."""
+        if self.status == self.Status.PENDING:
+            return "Waiting for PIN" if self.stage == "awaiting_pin" else "Processing"
+        return self.get_status_display()
+
+    @property
+    def sms(self):
+        """The (simulated) confirmation text message, if there is one."""
+        return self.provider_state.get("sms", "")
 
     @property
     def network_short(self):
