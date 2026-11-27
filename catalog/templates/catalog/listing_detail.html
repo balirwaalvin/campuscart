@@ -15,7 +15,7 @@
           <div class="listing-thumb-placeholder" style="font-size:6rem;border-radius:0" aria-hidden="true"><i class="bi bi-{{ listing.category.icon }}"></i></div>
         {% endif %}
       </div>
-      <div class="cc-card p-4 mt-4">
+      <div class="cc-card p-4 mt-4 d-none d-lg-block">
         <h2 class="h5">Description</h2>
         <p class="mb-0" style="white-space: pre-line">{{ listing.description }}</p>
       </div>
@@ -68,9 +68,15 @@
           <div>
             <div class="fw-semibold">{{ listing.seller.display_shop_name }}</div>
             <div class="small text-muted"><i class="bi bi-patch-check text-teal me-1"></i>Verified UCU student</div>
+            <div class="small">{% if seller_reviews %}<span class="stars"><i class="bi bi-star-fill"></i></span> {{ seller_rating }} from {{ seller_reviews }} review{{ seller_reviews|pluralize }}{% else %}<span class="text-muted">No reviews yet</span>{% endif %}</div>
           </div>
         </div>
         {% if listing.seller.shop_description %}<p class="small mt-3 mb-0">{{ listing.seller.shop_description }}</p>{% endif %}
+      </div>
+      {# On phones the description comes after the price and buy button. #}
+      <div class="cc-card p-4 mt-4 d-lg-none">
+        <h2 class="h5">Description</h2>
+        <p class="mb-0" style="white-space: pre-line">{{ listing.description }}</p>
       </div>
     </div>
   </div>

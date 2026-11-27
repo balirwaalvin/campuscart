@@ -96,3 +96,11 @@ h1, h2, h3, h4, .brand, .display-font { font-family: "Plus Jakarta Sans", "Inter
 .stat-label { font-size: .8rem; color: var(--cc-muted); text-transform: uppercase; letter-spacing: .03em; }
 .stat-value { font-family: "Plus Jakarta Sans", "Inter", sans-serif; font-weight: 800; font-size: 1.6rem; color: var(--cc-deep); }
 .bell-count { position: absolute; top: 2px; right: -2px; background: var(--cc-coral); color: #fff; border-radius: 999px; font-size: .65rem; font-weight: 700; padding: .1rem .38rem; }
+
+/* Ratings */
+.stars { color: var(--cc-amber); }
+.star-input { display: inline-flex; flex-direction: row-reverse; gap: .15rem; font-size: 1.6rem; }
+.star-input input { position: absolute; opacity: 0; width: 0; height: 0; }
+.star-input label { color: #D5DEDA; cursor: pointer; }
+.star-input label:hover, .star-input label:hover ~ label, .star-input label:has(input:checked), .star-input label:has(input:checked) ~ label { color: var(--cc-amber); }
+.star-input label:has(input:focus-visible) { outline: 2px solid var(--cc-teal); border-radius: 4px; }

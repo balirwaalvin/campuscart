@@ -50,6 +50,18 @@
         {% elif order.status == "CANCELLED" %}
           <p class="mb-0">This order was cancelled before payment. Nobody was charged.</p>
         {% endif %}
+        {% if can_review %}
+          <form method="post" action="{% url 'orders:review' order.reference %}" class="border rounded-3 p-3 mt-3">{% csrf_token %}
+            <h3 class="h6 mb-2">How was {{ order.seller.display_shop_name }}?</h3>
+            <div class="star-input mb-2" role="radiogroup" aria-label="Rating">
+              {% for radio in review_form.rating %}<label title="{{ radio.choice_label }}">{{ radio.tag }}<i class="bi bi-star-fill"></i></label>{% endfor %}
+            </div>
+            {{ review_form.comment }}
+            <button class="btn btn-sm btn-primary mt-2">Rate the seller</button>
+          </form>
+        {% elif review %}
+          <div class="mt-3 small"><span class="stars">{% for i in "12345" %}<i class="bi bi-star{% if forloop.counter <= review.rating %}-fill{% endif %}"></i>{% endfor %}</span> {% if review.comment %}“{{ review.comment }}”{% endif %}</div>
+        {% endif %}
         {% if order.closed_reason %}<div class="alert alert-light border mt-3 mb-0 small"><strong>Reason:</strong> {{ order.closed_reason }}</div>{% endif %}
 
         {% if "READY" in targets %}
