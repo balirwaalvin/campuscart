@@ -18,10 +18,10 @@ Tick each item in the same commit that finishes it.
 - [x] Demo seed data (`seed_demo`) and catalogue tests
 
 ## Day 3: orders and safe zones
-- [ ] Campus safe zones for hand-overs
-- [ ] Place an order ("Buy now") with quantity and safe zone; stock is reserved
-- [ ] Order workflow module: every status change goes through `move()` with allowed roles
-- [ ] Buyer "My orders" and seller "Incoming orders" pages; tests
+- [x] Campus safe zones for hand-overs
+- [x] Place an order ("Buy now") with quantity and safe zone; stock is reserved
+- [x] Order workflow module: every status change goes through `move()` with allowed roles
+- [x] Buyer "My orders" and seller "Incoming orders" pages; tests
 
 ## Day 4: mobile money checkout
 - [ ] Payment provider interface with a simulated MTN MoMo / Airtel Money provider

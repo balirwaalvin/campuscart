@@ -46,6 +46,9 @@ CampusCart replaces WhatsApp statuses, noticeboards and social media groups with
 - Catalogue in four categories with photos, condition, price and stock. Listings stay up until sold out or paused.
 - Browse, keyword search, filters (category, condition, price) and sorting.
 - Vendors list, edit, restock and pause their own items.
+- "Buy now" orders that reserve stock, with a meeting point chosen from four campus safe zones.
+- An order workflow (`orders/workflow.py`): placed → paid → ready for hand-over → approved → completed, plus cancel, dispute and refund. Each change is checked against the buyer, seller, administrator or system role and recorded in the order's history.
+- "My orders" for buyers and "Incoming orders" for sellers, grouped by stage.
 
 Verification emails are printed in the terminal while `EMAIL_BACKEND` is the console backend.
 
