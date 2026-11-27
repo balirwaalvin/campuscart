@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}Payment for {{ order.reference }}{% endblock %}
+{% block content %}
+<div class="container my-4" style="max-width: 920px">
+  <p class="small text-muted mb-1"><a href="{{ order.get_absolute_url }}">Order {{ order.reference }}</a> › Payment</p>
+  <div class="row g-4 align-items-start">
+    <div class="col-md-6">
+      <div class="cc-card p-4">
+        {% if payment.status == "PENDING" %}
+          <span class="icon-badge amber mb-3"><i class="bi bi-hourglass-split"></i></span>
+          <h1 class="h4">Approve the payment on your phone</h1>
+          <p>We've sent a {{ payment.network_short }} prompt for <strong>{{ payment.amount|ugx }}</strong> to <strong>{{ payment.phone|phone }}</strong>. Enter your PIN on the phone to approve it.</p>
+          <a class="btn btn-outline-primary btn-sm" href="">I've approved it, check again</a>
+        {% elif payment.status == "FAILED" %}
+          <span class="icon-badge coral mb-3"><i class="bi bi-x-lg"></i></span>
+          <h1 class="h4">The payment didn't go through</h1>
+          <p>{{ payment.failure_reason|default:"The payment was not approved." }} You haven't been charged.</p>
+          {% if order.status == "PLACED" %}<a class="btn btn-amber" href="{% url 'payments:checkout' order.reference %}">Try again</a>{% endif %}
+          <a class="btn btn-link" href="{{ order.get_absolute_url }}">Back to the order</a>
+        {% else %}
+          <span class="icon-badge mb-3"><i class="bi bi-check-lg"></i></span>
+          <h1 class="h4">{{ payment.get_kind_display }}: {{ payment.get_status_display|lower }}</h1>
+          <a class="btn btn-primary" href="{{ order.get_absolute_url }}">Back to the order</a>
+        {% endif %}
+      </div>
+    </div>
+    {% if simulated %}
+    <div class="col-md-6">
+      <div class="sim-phone mx-auto">
+        <div class="sim-notch"></div>
+        <div class="sim-screen">
+          <div class="small opacity-75 mb-2"><i class="bi bi-phone me-1"></i>Simulated phone · {{ payment.phone|phone }}</div>
+          <div class="sim-prompt">
+            <div class="fw-bold mb-1">{{ payment.network_short }}</div>
+            <p class="mb-2">Pay <strong>{{ payment.amount|ugx }}</strong> to CAMPUSCART ESCROW for order {{ order.reference }}?</p>
+            <form method="post" action="{% url 'payments:simulate' payment.reference %}">{% csrf_token %}
+              <label class="form-label small mb-1" for="sim-pin">Enter PIN (any 4–5 digits)</label>
+              <input type="password" name="pin" id="sim-pin" inputmode="numeric" maxlength="5" autocomplete="off" class="form-control mb-2" autofocus>
+              <div class="d-flex gap-2">
+                <button name="decision" value="decline" class="btn btn-outline-light btn-sm flex-fill">Cancel</button>
+                <button name="decision" value="approve" class="btn btn-amber btn-sm flex-fill">Send</button>
+              </div>
+            </form>
+          </div>
+          <p class="small opacity-75 mt-3 mb-0">This stands in for the real MTN / Airtel prompt in the prototype. Numbers ending in 999 always fail.</p>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

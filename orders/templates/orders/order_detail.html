@@ -29,7 +29,7 @@
         {% if order.status == "PLACED" %}
           {% if is_buyer %}
             <p>Pay with MTN Mobile Money or Airtel Money. Your money is held in escrow until you approve the item.</p>
-            {% block pay_button %}<button class="btn btn-amber" disabled>Pay {{ order.amount|ugx }}</button> <span class="small text-muted ms-2">Checkout opens soon.</span>{% endblock %}
+            <a class="btn btn-amber" href="{% url 'payments:checkout' order.reference %}"><i class="bi bi-phone me-1"></i>Pay {{ order.amount|ugx }}</a>
           {% else %}
             <p class="mb-0">Waiting for the buyer to pay. You'll be told as soon as the money is in escrow.</p>
           {% endif %}

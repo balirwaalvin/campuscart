@@ -79,3 +79,14 @@ h1, h2, h3, h4, .brand, .display-font { font-family: "Plus Jakarta Sans", "Inter
 .timeline li { padding: 0 0 1rem 1.25rem; border-left: 2px solid #E3ECE8; position: relative; }
 .timeline li::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--cc-teal); position: absolute; left: -6px; top: .35rem; }
 .timeline li:last-child { border-left-color: transparent; }
+
+/* Checkout */
+.network-option { display: flex; align-items: center; gap: .6rem; border: 2px solid #E3ECE8; border-radius: .9rem; padding: .9rem 1rem; cursor: pointer; font-weight: 600; }
+.network-option input { accent-color: var(--cc-teal); }
+.network-option.mtn .network-name::before { content: ""; display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: #FFCB05; margin-right: .5rem; vertical-align: -2px; }
+.network-option.airtel .network-name::before { content: ""; display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: #E40000; margin-right: .5rem; vertical-align: -2px; }
+.network-option:has(input:checked) { border-color: var(--cc-teal); background: var(--cc-mint); }
+.sim-phone { width: 300px; background: #111; border-radius: 2.2rem; padding: .9rem; box-shadow: 0 1rem 2rem rgba(0,0,0,.18); }
+.sim-notch { width: 90px; height: 16px; background: #000; border-radius: 0 0 .7rem .7rem; margin: -.2rem auto .5rem; }
+.sim-screen { background: linear-gradient(160deg, #0E3B36, #1E8C78); color: #fff; border-radius: 1.6rem; padding: 1.2rem; min-height: 420px; }
+.sim-prompt { background: rgba(255,255,255,.12); border-radius: 1rem; padding: 1rem; }
