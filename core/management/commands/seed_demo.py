@@ -4,12 +4,14 @@ import importlib
 from datetime import timedelta
 
 from django.apps import apps
+from django.conf import settings
 from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
 
 from accounts.models import User
 from catalog.models import Category, Listing
+from core.demo_images import cover_image
 from orders import workflow
 from orders.models import Order, OrderEvent, Review, SafeZone
 from orders.services import place_order
@@ -91,12 +93,25 @@ class Command(BaseCommand):
             })
             made += created
 
+        self.add_cover_images()
         orders = self.seed_orders(users) + self.seed_sales_history(users)
 
         self.stdout.write(self.style.SUCCESS(
             f"Demo data ready: {len(users)} users, {made} new listings, {orders} new orders. "
             f"Password for every demo user: {DEMO_PASSWORD}"
         ))
+
+    def add_cover_images(self):
+        """Give demo listings without a photo a generated cover (stored in R2 when it's configured).
+
+        Skipped where uploads can't be shown (production without R2), to avoid broken images.
+        """
+        if not settings.UPLOADS_ARE_SERVED:
+            return
+        demo_sellers = [email for email, *_rest in USERS]
+        for listing in Listing.objects.filter(photo="", seller__email__in=demo_sellers).select_related("category"):
+            image = cover_image(listing.title, listing.category.slug, listing.category.name)
+            listing.photo.save(image.name, image, save=True)
 
     @staticmethod
     def pay(order, network, phone):
