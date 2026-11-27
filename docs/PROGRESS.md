@@ -24,10 +24,10 @@ Tick each item in the same commit that finishes it.
 - [x] Buyer "My orders" and seller "Incoming orders" pages; tests
 
 ## Day 4: mobile money checkout
-- [ ] Payment provider interface with a simulated MTN MoMo / Airtel Money provider
-- [ ] Checkout page: pick network and number, approve the (simulated) prompt
-- [ ] Payment callback marks the order PAID and opens an escrow hold
-- [ ] Tests for success, failure and duplicate callbacks
+- [x] Payment provider interface with a simulated MTN MoMo / Airtel Money provider
+- [x] Checkout page: pick network and number, approve the (simulated) prompt
+- [x] Payment callback marks the order PAID and opens an escrow hold
+- [x] Tests for success, failure and duplicate callbacks
 
 ## Day 5: hand-over and escrow
 - [ ] Seller marks the order ready for hand-over at the safe zone

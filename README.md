@@ -49,6 +49,18 @@ CampusCart replaces WhatsApp statuses, noticeboards and social media groups with
 - "Buy now" orders that reserve stock, with a meeting point chosen from four campus safe zones.
 - An order workflow (`orders/workflow.py`): placed → paid → ready for hand-over → approved → completed, plus cancel, dispute and refund. Each change is checked against the buyer, seller, administrator or system role and recorded in the order's history.
 - "My orders" for buyers and "Incoming orders" for sellers, grouped by stage.
+- Mobile money checkout: choose MTN MoMo or Airtel Money (the number's prefix must match the network) and approve the payment. The money is then held in escrow.
+- A payment ledger (`payments.Payment`) records every collection, payout and refund. Database constraints stop an order being collected twice or released twice, and repeated provider callbacks change nothing.
+
+## Payments in the prototype
+
+`PAYMENT_PROVIDER=simulated` (the default) uses a pretend MTN/Airtel service, so no money moves and no API keys are needed:
+
+- After checkout, a **simulated phone** appears on screen. Enter any 4 or 5 digit PIN to approve, or press Cancel to decline.
+- Numbers ending in **999** always fail, to show a declined payment.
+- Payouts and refunds succeed straight away (except to numbers ending in 999).
+
+All payment code goes through one provider interface (`payments/providers/`), and providers report results to a signed callback (`/payments/callback/<provider>/`). Real MTN MoMo and Airtel Money sandbox adapters can be added there later.
 
 Verification emails are printed in the terminal while `EMAIL_BACKEND` is the console backend.
 
