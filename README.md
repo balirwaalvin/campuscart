@@ -92,6 +92,10 @@ GitHub Actions runs the same checks against PostgreSQL 16 on every push.
 
 `render.yaml` is a Render Blueprint: one web service and one free PostgreSQL database. `build.sh` installs packages, collects static files and runs migrations. Every push to `main` redeploys.
 
+## Demo
+
+[`docs/DEMO.md`](docs/DEMO.md) is a 10-minute script that walks through the whole journey with the demo accounts.
+
 ## Progress
 
 See [`docs/PROGRESS.md`](docs/PROGRESS.md) for the day-by-day plan.

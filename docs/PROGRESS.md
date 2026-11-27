@@ -53,13 +53,13 @@ Tick each item in the same commit that finishes it.
 - [x] Seller ratings after completed orders (Should)
 
 ## Day 9: security and testing
-- [ ] Logged-out and cross-user access is refused everywhere
-- [ ] Walk through as buyer, seller and administrator
-- [ ] Fix the bugs found
+- [x] Logged-out and cross-user access is refused everywhere
+- [x] Walk through as buyer, seller and administrator
+- [x] Fix the bugs found
 
 ## Day 10: release
 - [ ] Deploy to Render and check the live site
-- [ ] Demo script (`docs/DEMO.md`)
+- [x] Demo script (`docs/DEMO.md`)
 - [ ] README and short user guide
 
 ## Buffer (Could)
