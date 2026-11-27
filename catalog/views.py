@@ -121,8 +121,13 @@ class ListingUpdateView(OwnListingMixin, UpdateView):
     success_url = reverse_lazy("catalog:my_listings")
 
     def form_valid(self, form):
+        old_photo = Listing.objects.get(pk=self.object.pk).photo
+        response = super().form_valid(form)
+        # Remove the replaced (or cleared) photo from storage.
+        if old_photo and old_photo.name != self.object.photo.name:
+            old_photo.storage.delete(old_photo.name)
         messages.success(self.request, f"“{form.instance.title}” has been updated.")
-        return super().form_valid(form)
+        return response
 
 
 class ListingToggleView(OwnListingMixin, View):
