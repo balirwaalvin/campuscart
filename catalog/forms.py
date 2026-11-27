@@ -2,9 +2,10 @@
 
 from django import forms
 
+from .images import prepare_photo
 from .models import MIN_PRICE, Category, Listing
 
-MAX_PHOTO_BYTES = 3 * 1024 * 1024
+MAX_PHOTO_BYTES = 8 * 1024 * 1024
 
 
 class ListingForm(forms.ModelForm):
@@ -15,14 +16,20 @@ class ListingForm(forms.ModelForm):
         help_texts = {
             "price": f"Whole shillings, at least {MIN_PRICE:,}.",
             "quantity": "How many you have to sell. Set it to 0 when you run out.",
-            "photo": "A clear photo of the actual item (JPG or PNG, up to 3 MB).",
+            "photo": "A clear photo of the actual item (JPG, PNG or WebP, up to 8 MB). "
+                     "We shrink it and remove hidden data such as the location it was taken.",
         }
 
     def clean_photo(self):
         photo = self.cleaned_data.get("photo")
-        if photo and hasattr(photo, "size") and photo.size > MAX_PHOTO_BYTES:
-            raise forms.ValidationError("The photo is too large. Use one under 3 MB.")
-        return photo
+        if not photo or not hasattr(photo, "content_type"):
+            return photo  # No new upload: keep the current photo (or none).
+        if photo.size > MAX_PHOTO_BYTES:
+            raise forms.ValidationError("The photo is too large. Use one under 8 MB.")
+        try:
+            return prepare_photo(photo)
+        except (OSError, ValueError):
+            raise forms.ValidationError("We couldn't read that photo. Try a JPG or PNG.")
 
 
 class ListingFilterForm(forms.Form):
