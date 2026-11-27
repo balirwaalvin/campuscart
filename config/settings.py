@@ -12,6 +12,8 @@ from pathlib import Path
 import dj_database_url
 from dotenv import load_dotenv
 
+from .storage import r2_storage
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 load_dotenv(BASE_DIR / ".env")
@@ -116,6 +118,12 @@ STORAGES = {
     # Not the Manifest variant: it breaks tests that render templates without collectstatic.
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
 }
+# Listing photos go to Cloudflare R2 when its settings are present (see config/storage.py).
+R2_STORAGE = r2_storage(os.environ)
+if R2_STORAGE and not (len(sys.argv) > 1 and sys.argv[1] == "test"):
+    STORAGES["default"] = R2_STORAGE
+# Can uploaded files be shown? On disk they are only served while DEBUG is on (local work).
+UPLOADS_ARE_SERVED = DEBUG or STORAGES["default"] is R2_STORAGE
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
@@ -188,5 +196,9 @@ X_FRAME_OPTIONS = "DENY"
 # Tests only: a fast password hasher.
 if len(sys.argv) > 1 and sys.argv[1] == "test":
     PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
+    # Uploaded files in tests go to a throwaway folder, never the project's media/.
+    import tempfile
+    MEDIA_ROOT = Path(tempfile.mkdtemp(prefix="campuscart-test-media-"))
+    UPLOADS_ARE_SERVED = True
     # Tests settle simulated payments at once unless a test asks for a delay.
     SIMULATED_PROCESSING_SECONDS = SIMULATED_TRANSFER_SECONDS = (0, 0)
