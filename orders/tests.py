@@ -213,3 +213,48 @@ class OrderPageTests(OrderTestCase):
         self.client.force_login(self.buyer)
         self.assertContains(self.client.get(order.get_absolute_url(), **H), "Awaiting payment")
         self.assertEqual(OrderEvent.objects.count(), 1)
+
+
+class ReviewTests(OrderTestCase):
+    def complete(self):
+        order = self.order()
+        workflow.move(order, S.PAID)
+        workflow.move(order, S.READY, user=self.seller)
+        workflow.move(order, S.APPROVED, user=self.buyer)
+        workflow.move(order, S.COMPLETED)
+        return order
+
+    def review(self, order, person, rating=5, comment="Great"):
+        self.client.force_login(person)
+        return self.client.post(reverse("orders:review", args=[order.reference]),
+                                {"rating": rating, "comment": comment}, **H)
+
+    def test_buyer_rates_seller_once_after_completion(self):
+        order = self.complete()
+        self.review(order, self.buyer, 4)
+        self.review(order, self.buyer, 1)
+        from .models import Review
+        self.assertEqual(Review.objects.get().rating, 4)
+        self.assertEqual(self.seller.rating_summary(), (4.0, 1))
+
+    def test_cannot_review_before_completion(self):
+        order = self.order()
+        self.review(order, self.buyer)
+        from .models import Review
+        self.assertFalse(Review.objects.exists())
+
+    def test_seller_and_strangers_cannot_review(self):
+        order = self.complete()
+        self.assertEqual(self.review(order, self.seller).status_code, 404)
+        self.assertEqual(self.review(order, self.stranger).status_code, 404)
+
+    def test_invalid_rating_rejected(self):
+        order = self.complete()
+        self.review(order, self.buyer, rating=9)
+        from .models import Review
+        self.assertFalse(Review.objects.exists())
+
+    def test_rating_shown_on_listing(self):
+        order = self.complete()
+        self.review(order, self.buyer, 5)
+        self.assertContains(self.client.get(self.listing.get_absolute_url(), **H), "5.0 from 1 review")
