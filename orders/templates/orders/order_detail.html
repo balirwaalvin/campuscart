@@ -23,6 +23,19 @@
 
   <div class="row g-4">
     <div class="col-lg-7">
+      {% if pending_payment %}
+      <div class="alert alert-warning d-flex gap-3 align-items-center" role="status">
+        <span class="spinner-border spinner-border-sm flex-shrink-0"></span>
+        <div class="flex-grow-1">
+          {% if pending_payment.kind == "COLLECTION" %}
+            {% if pending_payment.stage == "awaiting_pin" %}A {{ pending_payment.network_short }} payment of {{ pending_payment.amount|ugx }} is waiting for the buyer's PIN.{% else %}{{ pending_payment.network_short }} is processing the buyer's payment of {{ pending_payment.amount|ugx }}.{% endif %}
+            {% if is_buyer %}<a href="{% url 'payments:status' pending_payment.reference %}" class="alert-link ms-1">Open the payment</a>{% endif %}
+          {% else %}
+            {{ pending_payment.network_short }} is sending {{ pending_payment.amount|ugx }} to {% if pending_payment.kind == "PAYOUT" %}the seller{% else %}the buyer{% endif %} ({{ pending_payment.phone|phone }}). This usually takes a few seconds.
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
       {% block next_step %}
       <div class="cc-card p-4 mb-4">
         <h2 class="h5 mb-3">What happens next</h2>
@@ -179,8 +192,9 @@
         <ul class="list-unstyled mb-0 d-grid gap-2 small">
           {% for p in payments %}
           <li class="d-flex justify-content-between gap-2">
-            <span><i class="bi bi-{% if p.kind == 'COLLECTION' %}box-arrow-in-down{% elif p.kind == 'PAYOUT' %}box-arrow-up-right{% else %}arrow-counterclockwise{% endif %} me-1"></i>{{ p.get_kind_display }}<br><span class="text-muted">{{ p.network_short }} {{ p.phone|phone }} · {{ p.created_at|date:"j M, H:i" }}</span>{% if p.failure_reason %}<br><span class="text-danger">{{ p.failure_reason }}</span>{% endif %}</span>
-            <span class="text-end">{{ p.amount|ugx }}<br><span class="status-pill status-{% if p.status == 'SUCCESSFUL' %}ok{% elif p.status == 'FAILED' %}bad{% else %}wait{% endif %}">{{ p.get_status_display }}</span></span>
+            <span><i class="bi bi-{% if p.kind == 'COLLECTION' %}box-arrow-in-down{% elif p.kind == 'PAYOUT' %}box-arrow-up-right{% else %}arrow-counterclockwise{% endif %} me-1"></i>{{ p.get_kind_display }}<br><span class="text-muted">{{ p.network_short }} {{ p.phone|phone }} · {{ p.created_at|date:"j M, H:i" }}</span>{% if p.failure_reason %}<br><span class="text-danger">{{ p.failure_reason }}</span>{% endif %}
+              {% if p.sms %}{% if user.is_staff or p.kind == "PAYOUT" and is_seller or p.kind != "PAYOUT" and is_buyer %}<span class="sim-sms d-block mt-1 small border"><i class="bi bi-chat-left-text me-1"></i>{{ p.sms }}</span>{% endif %}{% endif %}</span>
+            <span class="text-end">{{ p.amount|ugx }}<br><span class="status-pill status-{% if p.status == 'SUCCESSFUL' %}ok{% elif p.status == 'FAILED' %}bad{% else %}wait{% endif %}">{{ p.status_label }}</span></span>
           </li>
           {% endfor %}
         </ul>
@@ -189,4 +203,22 @@
     </div>
   </div>
 </div>
+{% endblock %}
+{% block extra_js %}
+{% if pending_payment %}
+<script>
+  (function () {
+    const url = "{{ pending_status_url }}";
+    const stage = "{{ pending_payment.stage }}";
+    setInterval(async () => {
+      try {
+        const r = await fetch(url, { headers: { "Accept": "application/json" } });
+        if (!r.ok) return;
+        const now = await r.json();
+        if (now.stage !== stage) window.location.reload();
+      } catch (e) { /* Try again on the next tick. */ }
+    }, 2500);
+  })();
+</script>
+{% endif %}
 {% endblock %}

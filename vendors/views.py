@@ -75,7 +75,7 @@ class ReconciliationCsvView(VendorRequiredMixin, View):
         for p in reports.ledger(request.user, start, end):
             writer.writerow([
                 timezone.localtime(p.created_at).strftime("%Y-%m-%d %H:%M"), p.order.reference, p.order.title,
-                p.get_kind_display(), p.network_short, local_phone(p.phone), p.amount, p.get_status_display(),
+                p.get_kind_display(), p.network_short, local_phone(p.phone), p.amount, p.status_label,
                 p.provider_reference, p.order.get_status_display(),
             ])
         return response

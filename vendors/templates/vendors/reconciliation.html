@@ -37,7 +37,7 @@
           <td class="small">{{ p.get_kind_display }}</td>
           <td class="small text-nowrap">{{ p.network_short }}<br><span class="text-muted">{{ p.phone|phone }}</span></td>
           <td class="text-end text-nowrap {% if p.kind == 'PAYOUT' and p.status == 'SUCCESSFUL' %}text-teal fw-semibold{% endif %}">{{ p.amount|ugx }}</td>
-          <td><span class="status-pill status-{% if p.status == 'SUCCESSFUL' %}ok{% elif p.status == 'FAILED' %}bad{% else %}wait{% endif %}">{{ p.get_status_display }}</span></td>
+          <td><span class="status-pill status-{% if p.status == 'SUCCESSFUL' %}ok{% elif p.status == 'FAILED' %}bad{% else %}wait{% endif %}">{{ p.status_label }}</span></td>
           <td class="small text-muted">{{ p.provider_reference }}</td>
         </tr>
         {% endfor %}

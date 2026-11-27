@@ -65,6 +65,11 @@ class OrderDetailView(VerifiedRequiredMixin, DetailView):
         context["events"] = order.events.select_related("actor")
         context["steps"] = progress_steps(order)
         context["payments"] = order.payments.all()
+        pending = order.payments.filter(status="PENDING").first()
+        context["pending_payment"] = pending
+        if pending:
+            from django.urls import reverse
+            context["pending_status_url"] = reverse("payments:status_json", args=[pending.reference])
         context["review"] = Review.objects.filter(order=order).first()
         context["can_review"] = (user.pk == order.buyer_id and order.status == S.COMPLETED
                                  and context["review"] is None)
@@ -166,7 +171,7 @@ class OrderActionView(VerifiedRequiredMixin, View):
             "ready": (lambda: workflow.move(order, S.READY, user=user),
                       "Marked ready for hand-over. The buyer will meet you at the safe zone."),
             "approve": (lambda: pay.approve_order(order, user),
-                        "Thank you! You approved the item and the seller is being paid."),
+                        "Thank you! You approved the item, and the money is on its way to the seller."),
             "dispute": (lambda: workflow.move(order, S.DISPUTED, user=user, reason=reason),
                         "Dispute raised. Your money stays in escrow while an administrator reviews it."),
             "refund": (lambda: pay.refund_order(order, user, reason),
