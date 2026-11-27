@@ -9,12 +9,14 @@ from django.utils import timezone
 from orders import workflow
 from orders.models import Order
 from payments.models import Payment
+from payments.services import refresh_due
 
 
 class Command(BaseCommand):
     help = "Cancel orders still awaiting payment after UNPAID_ORDER_HOURS (default 24)."
 
     def handle(self, *args, **options):
+        refresh_due()  # Expired payment prompts first, so their orders can be cancelled.
         hours = settings.UNPAID_ORDER_HOURS
         cutoff = timezone.now() - timedelta(hours=hours)
         stale = (Order.objects.filter(status=Order.Status.PLACED, created_at__lt=cutoff)
