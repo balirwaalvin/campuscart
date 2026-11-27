@@ -14,6 +14,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("accounts/", include(auth_urlpatterns)),
     path("accounts/", include("accounts.urls")),
+    path("", include("vendors.urls")),
     path("", include("catalog.urls")),
     path("", include("payments.urls")),
     path("", include("orders.urls")),
