@@ -10,7 +10,7 @@ class HomeView(TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["latest_listings"] = Listing.objects.available().select_related("seller", "category")[:8]
+        context["latest_listings"] = Listing.objects.available().select_related("seller", "category").prefetch_related("photos")[:8]
         context["categories"] = Category.objects.all()
         return context
 

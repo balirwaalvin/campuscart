@@ -11,7 +11,7 @@ from django.views.generic import CreateView, DetailView, ListView, UpdateView
 from accounts.mixins import VendorRequiredMixin
 
 from .forms import ListingFilterForm, ListingForm
-from .models import Category, Listing
+from .models import MAX_PHOTOS, Category, Listing
 
 ORDERING = {"new": "-created_at", "price_asc": "price", "price_desc": "-price"}
 
@@ -33,7 +33,7 @@ class ListingListView(ListView):
         if self.category:
             data["category"] = self.category.slug
         self.filter_form = ListingFilterForm(data)
-        qs = Listing.objects.available().select_related("seller", "category")
+        qs = Listing.objects.available().select_related("seller", "category").prefetch_related("photos")
         if not self.filter_form.is_valid():
             return qs
         f = self.filter_form.cleaned_data
@@ -67,7 +67,7 @@ class ListingDetailView(DetailView):
 
     template_name = "catalog/listing_detail.html"
     context_object_name = "listing"
-    queryset = Listing.objects.select_related("seller", "category")
+    queryset = Listing.objects.select_related("seller", "category").prefetch_related("photos")
 
     def get_object(self, queryset=None):
         listing = super().get_object(queryset)
@@ -85,7 +85,7 @@ class ListingDetailView(DetailView):
             from orders.forms import OrderForm
             context["order_form"] = OrderForm(listing=listing)
         context["more_from_seller"] = (Listing.objects.available().filter(seller=listing.seller)
-                                       .exclude(pk=listing.pk)[:4])
+                                       .exclude(pk=listing.pk).prefetch_related("photos")[:4])
         return context
 
 
@@ -95,10 +95,15 @@ class MyListingsView(VendorRequiredMixin, ListView):
     paginate_by = 20
 
     def get_queryset(self):
-        return Listing.objects.filter(seller=self.request.user).select_related("category")
+        return Listing.objects.filter(seller=self.request.user).select_related("category").prefetch_related("photos")
 
 
-class ListingCreateView(VendorRequiredMixin, CreateView):
+class PhotoLimitMixin:
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(max_photos=MAX_PHOTOS, **kwargs)
+
+
+class ListingCreateView(PhotoLimitMixin, VendorRequiredMixin, CreateView):
     form_class = ListingForm
     template_name = "catalog/listing_form.html"
 
@@ -115,17 +120,13 @@ class OwnListingMixin(VendorRequiredMixin):
         return Listing.objects.filter(seller=self.request.user)
 
 
-class ListingUpdateView(OwnListingMixin, UpdateView):
+class ListingUpdateView(PhotoLimitMixin, OwnListingMixin, UpdateView):
     form_class = ListingForm
     template_name = "catalog/listing_form.html"
     success_url = reverse_lazy("catalog:my_listings")
 
     def form_valid(self, form):
-        old_photo = Listing.objects.get(pk=self.object.pk).photo
         response = super().form_valid(form)
-        # Remove the replaced (or cleared) photo from storage.
-        if old_photo and old_photo.name != self.object.photo.name:
-            old_photo.storage.delete(old_photo.name)
         messages.success(self.request, f"“{form.instance.title}” has been updated.")
         return response
 
