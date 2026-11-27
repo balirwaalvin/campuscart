@@ -15,6 +15,7 @@ urlpatterns = [
     path("accounts/", include(auth_urlpatterns)),
     path("accounts/", include("accounts.urls")),
     path("", include("catalog.urls")),
+    path("", include("payments.urls")),
     path("", include("orders.urls")),
     path("", include("core.urls")),
 ]

@@ -141,6 +141,8 @@ DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "CampusCart <no-reply@
 
 # Payments: "simulated" needs no keys and is the default for the prototype.
 PAYMENT_PROVIDER = os.environ.get("PAYMENT_PROVIDER", "simulated")
+# Signs provider callbacks. Falls back to SECRET_KEY when unset.
+PAYMENT_CALLBACK_SECRET = os.environ.get("PAYMENT_CALLBACK_SECRET", "")
 
 LOGGING = {
     "version": 1,
