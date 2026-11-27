@@ -8,3 +8,7 @@ python manage.py migrate
 
 # Load or refresh the demo users and listings (safe to run on every deploy).
 python manage.py seed_demo
+
+# Housekeeping: cancel unpaid orders and remind people about slow hand-overs.
+python manage.py cancel_unpaid_orders
+python manage.py remind_handovers
