@@ -26,9 +26,18 @@
         <span class="navbar-toggler-icon"></span>
       </button>
       <div class="collapse navbar-collapse" id="mainNav">
-        {% block nav_search %}{% endblock %}
+        <form class="d-flex my-2 my-lg-0 ms-lg-3 flex-grow-1 nav-search" role="search" action="{% url 'catalog:list' %}">
+          <input class="form-control" type="search" name="q" placeholder="Search textbooks, laptops, kettles…" aria-label="Search listings" value="{{ request.GET.q|default:'' }}">
+        </form>
         <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
-          {% block nav_links %}{% endblock %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'catalog:list' %}">Browse</a></li>
+          {% if user.is_authenticated %}
+            {% if user.is_vendor %}
+              <li class="nav-item"><a class="nav-link" href="{% url 'catalog:my_listings' %}">My listings</a></li>
+            {% else %}
+              <li class="nav-item"><a class="nav-link" href="{% url 'accounts:shop' %}">Start selling</a></li>
+            {% endif %}
+          {% endif %}
           {% if user.is_authenticated %}
             <li class="nav-item dropdown">
               <button class="nav-link dropdown-toggle btn btn-link user-chip" type="button" data-bs-toggle="dropdown" aria-expanded="false">

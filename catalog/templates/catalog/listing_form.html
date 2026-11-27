@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+{% block title %}{% if object %}Edit listing{% else %}New listing{% endif %}{% endblock %}
+{% block content %}
+<div class="container my-4" style="max-width: 760px">
+  <div class="cc-card p-4 p-md-5">
+    <h1 class="h3 mb-3">{% if object %}Edit “{{ object.title }}”{% else %}List an item{% endif %}</h1>
+    <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+      {{ form.title|as_crispy_field }}
+      <div class="row">
+        <div class="col-md-6">{{ form.category|as_crispy_field }}</div>
+        <div class="col-md-6">{{ form.condition|as_crispy_field }}</div>
+      </div>
+      <div class="row">
+        <div class="col-md-6">{{ form.price|as_crispy_field }}</div>
+        <div class="col-md-6">{{ form.quantity|as_crispy_field }}</div>
+      </div>
+      {{ form.description|as_crispy_field }}
+      {{ form.photo|as_crispy_field }}
+      <div class="d-flex gap-2">
+        <button class="btn btn-primary">{% if object %}Save changes{% else %}Publish listing{% endif %}</button>
+        <a class="btn btn-link" href="{% url 'catalog:my_listings' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

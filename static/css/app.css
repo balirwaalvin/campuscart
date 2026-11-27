@@ -63,3 +63,4 @@ h1, h2, h3, h4, .brand, .display-font { font-family: "Plus Jakarta Sans", "Inter
 .status-wait { background: #FFF1D6; color: #7A5200; }
 .status-bad { background: #FBE1DA; color: #8E2A10; }
 .status-neutral { background: #E9EEF0; color: #3E4B51; }
+.nav-search { max-width: 420px; }
