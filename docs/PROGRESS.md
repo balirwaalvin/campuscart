@@ -79,4 +79,4 @@ Tick each item in the same commit that finishes it.
 ## Buffer (Could)
 - [ ] Real MTN MoMo and Airtel Money sandbox adapters
 - [ ] Wish list and saved searches
-- [ ] Project report
+- [x] Project report (`docs/REPORT.md`)
