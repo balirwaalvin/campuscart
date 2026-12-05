@@ -102,3 +102,13 @@ Later increments added a realistic mobile money simulation (PIN prompt, expiry, 
 - **Usability:** works on phone browsers; plain British English; clear next steps on every order.
 - **Maintainability:** one provider interface for payments; small, tested modules; continuous integration.
 - **Cost:** runs on free tiers (Render, Cloudflare R2 within its free allowance).
+
+## 5. System design
+
+The system is a server-rendered Django application with a PostgreSQL database, organised into seven apps (accounts, catalog, orders, payments, vendors, notifications, core). [`ARCHITECTURE.md`](ARCHITECTURE.md) gives the full design, including the entity–relationship diagram, the order state diagram and the payment sequence diagram. The key design decisions were:
+
+1. **A single, role-checked order workflow.** Every status change passes through one function that locks the order, checks the transition and the user's role, records a history event and sends notifications. This makes the escrow rules enforceable and auditable.
+2. **A payment ledger rather than a balance.** Every collection, payout and refund is a separate record. Database constraints guarantee at most one successful collection and at most one release per order, so race conditions and repeated callbacks cannot move money twice.
+3. **A provider interface for mobile money.** The rest of the system does not know which network or provider is used. The simulated provider behaves like the real networks, so swapping in the MTN and Airtel sandboxes needs no changes outside `payments/providers/`.
+4. **No background worker.** Pending payments are settled as the site is used, by the payment status page and by a command run on each deploy. This keeps the prototype on free hosting.
+5. **Copied order terms.** An order copies the listing's title and price when it is placed, so later edits cannot change a deal already made.
