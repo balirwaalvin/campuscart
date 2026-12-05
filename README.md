@@ -170,6 +170,10 @@ Step-by-step instructions, including the Cloudflare DNS and SSL settings: [`docs
 
 [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md) explains CampusCart for buyers, sellers and administrators: signing up, buying, paying with mobile money, the hand-over and escrow, disputes, selling and the shop dashboard.
 
+## Architecture
+
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) covers the apps, the data model, the order workflow (with a state diagram), the payment ledger and escrow guarantees, security and deployment.
+
 ## Demo
 
 [`docs/DEMO.md`](docs/DEMO.md) is a 10-minute script that walks through the whole journey with the demo accounts.
