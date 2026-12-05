@@ -60,7 +60,7 @@ Tick each item in the same commit that finishes it.
 ## Day 10: release
 - [x] Deploy to Render and check the live site (https://campuscart.treez.tech)
 - [x] Demo script (`docs/DEMO.md`)
-- [ ] README and short user guide
+- [x] README and short user guide (`docs/USER_GUIDE.md`)
 
 ## Extra: realistic payment simulation
 - [x] Phone prompt with PIN, wrong-PIN attempts and prompt expiry
