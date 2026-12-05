@@ -58,3 +58,45 @@ erDiagram
 - **Review:** one per completed order, 1–5 stars (enforced by a database check), optional comment.
 
 Every model is registered with `django-auditlog`, so each change is also recorded with who made it (passwords and last-login times excluded).
+
+## 4. The order workflow
+
+Every status change goes through one function, `orders.workflow.move(order, target, user=None, reason="")`. It:
+
+1. locks the order row (`SELECT … FOR UPDATE`) so two requests can't move it at once;
+2. checks the change is in `TRANSITIONS` and that the user holds an allowed role (**buyer**, **seller**, **staff**, or **system** when `user` is `None`);
+3. requires a reason for cancelling, disputing or refunding;
+4. saves the status and stage timestamp, gives the stock back if an unpaid order is cancelled, writes an `OrderEvent`, and sends notifications.
+
+```mermaid
+stateDiagram-v2
+    [*] --> PLACED: buyer orders (stock reserved)
+    PLACED --> PAID: system, payment confirmed
+    PLACED --> CANCELLED: buyer, seller, staff or system
+    PAID --> READY: seller
+    PAID --> REFUNDED: seller or staff
+    PAID --> DISPUTED: buyer
+    READY --> APPROVED: buyer
+    READY --> DISPUTED: buyer
+    DISPUTED --> REFUNDED: staff upholds
+    DISPUTED --> APPROVED: staff dismisses
+    APPROVED --> COMPLETED: system, payout confirmed
+    COMPLETED --> [*]
+    REFUNDED --> [*]
+    CANCELLED --> [*]
+```
+
+| From → to | Who | When |
+|---|---|---|
+| Placed → Paid | System | The mobile money collection succeeds |
+| Placed → Cancelled | Buyer, seller, staff, system | Before payment; the system cancels after 24 hours unpaid (`cancel_unpaid_orders`) |
+| Paid → Ready | Seller | Ready to meet at the safe zone |
+| Paid → Refunded | Seller, staff | The seller can't fulfil the order |
+| Paid → Disputed | Buyer | For example, the seller never turns up |
+| Ready → Approved | Buyer | Inspected and accepted: escrow is released to the seller |
+| Ready → Disputed | Buyer | Item missing, fake or not as described |
+| Disputed → Refunded | Staff | Dispute upheld |
+| Disputed → Approved | Staff | Dispute dismissed: escrow is released to the seller |
+| Approved → Completed | System | The payout succeeds |
+
+Views never set `order.status` directly; the admin shows orders read-only for the same reason.
