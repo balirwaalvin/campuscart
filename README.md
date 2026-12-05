@@ -178,6 +178,22 @@ Step-by-step instructions, including the Cloudflare DNS and SSL settings: [`docs
 
 [`docs/DEMO.md`](docs/DEMO.md) is a 10-minute script that walks through the whole journey with the demo accounts.
 
+## Project report
+
+[`docs/REPORT.md`](docs/REPORT.md) is the project report: problem, objectives, methodology, requirements, design, implementation, testing, results, limitations and future work.
+
+## Documentation
+
+| Document | For |
+|---|---|
+| [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md) | Buyers, sellers and administrators |
+| [`docs/DEMO.md`](docs/DEMO.md) | Presenting the prototype in ten minutes |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Developers and examiners |
+| [`docs/TESTING.md`](docs/TESTING.md) | Running and checking the tests |
+| [`docs/DEPLOY.md`](docs/DEPLOY.md) | Deploying on Render, Cloudflare and R2 |
+| [`docs/REPORT.md`](docs/REPORT.md) | The project report |
+| [`docs/PROGRESS.md`](docs/PROGRESS.md) | The day-by-day plan and what is done |
+
 ## Progress
 
 See [`docs/PROGRESS.md`](docs/PROGRESS.md) for the day-by-day plan.
