@@ -138,3 +138,24 @@ The dashboard shows items in stock, orders needing action, sales this week, mone
 ### 6.6 Oversight and housekeeping
 
 Administrators have a dispute queue (which also lists failed payouts and refunds to retry) and a transaction ledger with filters and escrow totals. Commands run on each deploy settle due payments, cancel orders unpaid after 24 hours (returning the stock) and send at most one hand-over reminder a day after three days. Notifications go to everyone affected by a change except the person who made it.
+
+## 7. Testing
+
+The prototype has **152 automated tests**, run on every push by GitHub Actions against PostgreSQL 16. They cover sign-up and email confirmation; the catalogue and vendor listing management; every order transition and every wrong-role refusal; the payment ledger, including attempts to collect or release money twice; the realistic payment simulation (wrong PINs, expiry, processing delays, failed payments); vendor reports; notifications and housekeeping; photo storage and up to five photos per listing; and a security sweep that confirms every private page refuses signed-out visitors and users who are not party to an order. [`TESTING.md`](TESTING.md) has the full breakdown and the manual release checklist.
+
+Manual testing walked through the system as a buyer, a seller and an administrator in desktop and phone layouts, including a full purchase with real waiting times in a browser, and was repeated on the live site after deployment. Bugs found and fixed this way included a stale seller phone number being used for a payout, order references wrapping on narrow screens, the payment status label for payouts, and photo positions after removing a photo.
+
+## 8. Results and evaluation
+
+| Objective | Result |
+|---|---|
+| 1. Verified users only | Met. Only confirmed `@ucu.ac.ug` accounts can buy or sell. |
+| 2. Persistent, searchable listings | Met. Listings stay until sold out or paused; keyword search, filters, sorting and photo galleries. |
+| 3. Mobile money checkout | Met for the prototype. MTN and Airtel checkout behind one provider interface, with a realistic simulation; live sandbox adapters remain. |
+| 4. Escrow protection | Met. Money is released only on buyer approval or an administrator's decision; disputes and refunds work; the database prevents double release. |
+| 5. Vendor dashboard | Met. Inventory, order pipeline, sales chart, reconciliation with CSV export, automated payouts. |
+| 6. Oversight | Met. Dispute queue, retry of failed payouts, transaction ledger, audit trail. |
+
+The prototype is live at https://campuscart.treez.tech with demo accounts and sample orders at every stage, and [`DEMO.md`](DEMO.md) is a ten-minute walkthrough of the full journey.
+
+As an e-business system, CampusCart moves campus trade from informal messaging to a structured digital process: a catalogue instead of statuses, electronic payment instead of cash or unprotected transfers, a trusted intermediary (escrow) instead of trust between strangers, and digital records and reconciliation instead of memory and notebooks.
