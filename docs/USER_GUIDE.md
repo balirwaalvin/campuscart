@@ -158,3 +158,35 @@ Staff accounts see a **Manage** menu.
 - **Django admin** gives read-only views of orders and payments, and full access to users, categories, listings and safe zones.
 
 Money is never released or refunded twice: the database refuses a second release for the same order.
+
+## 8. Questions and answers
+
+**Why do I need a UCU email?**
+So that every buyer and seller is a real member of the university. It removes anonymous accounts, which are behind most scams in WhatsApp trading.
+
+**Does CampusCart charge a fee?**
+No. In the prototype there are no fees for buyers or sellers.
+
+**When does the seller get my money?**
+Only when you approve the item after inspecting it, or when an administrator dismisses a dispute.
+
+**What if I paid but the seller can't deliver?**
+The seller can refund you from the order page. If they don't respond, raise a dispute and an administrator will refund you.
+
+**I approved by mistake. Can I undo it?**
+No. Approval releases the money at once. Only approve when you have the item and are happy with it.
+
+**My payment failed. Was I charged?**
+No. A failed or expired payment never takes money. Go back to the order and pay again.
+
+**Can I change the meeting place?**
+Agree a change with the other person. The safe zone on the order is the one chosen when it was placed.
+
+**How do I get notified?**
+The bell at the top of the page shows unread notifications for every step of your orders, and each one is also sent to your university email.
+
+**Who sees my phone number?**
+Your number is used for mobile money payments and payouts. It appears in your own orders' payment records and in the seller's reconciliation for orders you paid. It is never shown on listings.
+
+**Is this real money?**
+No. This prototype simulates MTN Mobile Money and Airtel Money. No real money moves, and all the data is sample data.
