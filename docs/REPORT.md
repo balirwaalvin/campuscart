@@ -112,3 +112,29 @@ The system is a server-rendered Django application with a PostgreSQL database, o
 3. **A provider interface for mobile money.** The rest of the system does not know which network or provider is used. The simulated provider behaves like the real networks, so swapping in the MTN and Airtel sandboxes needs no changes outside `payments/providers/`.
 4. **No background worker.** Pending payments are settled as the site is used, by the payment status page and by a command run on each deploy. This keeps the prototype on free hosting.
 5. **Copied order terms.** An order copies the listing's title and price when it is placed, so later edits cannot change a deal already made.
+
+## 6. Implementation
+
+### 6.1 Verified accounts
+
+Users sign in with their email address instead of a username. Sign-up validates the domain and sends a single-use confirmation link. Phone numbers are normalised to `2567XXXXXXXX`, and the network (MTN or Airtel) is detected from the prefix.
+
+### 6.2 Catalogue
+
+Listings belong to one of four categories and carry condition, price, stock and up to five photos. Each uploaded photo is resized to at most 1600 pixels, turned upright and re-encoded as JPEG, which also removes metadata such as GPS location. Photos are stored on Cloudflare R2 in production and served from a custom domain with long-lived caching.
+
+### 6.3 Mobile money checkout
+
+The buyer chooses a network and number (checked to match), and the simulated provider sends a PIN prompt shown on an on-screen phone. A wrong PIN can be retried twice; the prompt expires after two minutes; after the PIN the payment "processes" for 5–12 seconds before a confirmation SMS with a transaction ID arrives. The page updates itself by polling a JSON status endpoint.
+
+### 6.4 Escrow and hand-over
+
+Paid money sits in escrow. The seller marks the order ready, the buyer meets them at one of four campus safe zones, inspects the item and approves it, after which a payout is sent to the seller's number and the order completes. A buyer who rejects the item raises a dispute; an administrator upholds it (refund to the paying number) or dismisses it (payout to the seller). A seller who cannot deliver refunds the buyer.
+
+### 6.5 Vendor back office
+
+The dashboard shows items in stock, orders needing action, sales this week, money in escrow, the order pipeline, low-stock warnings and a 14-day sales chart. The reconciliation page lists every money movement on the vendor's orders for a date range, with totals that balance (paid in − paid out − refunded = still in escrow), and exports to CSV.
+
+### 6.6 Oversight and housekeeping
+
+Administrators have a dispute queue (which also lists failed payouts and refunds to retry) and a transaction ledger with filters and escrow totals. Commands run on each deploy settle due payments, cancel orders unpaid after 24 hours (returning the stock) and send at most one hand-over reminder a day after three days. Notifications go to everyone affected by a change except the person who made it.
