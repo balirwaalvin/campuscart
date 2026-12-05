@@ -102,3 +102,35 @@ Hand-overs happen at busy, supervised places on campus, chosen when you order:
 If the item is fake, damaged or not as described, don't approve it. On the order page, open **Something wrong with the item? Reject it**, explain what's wrong, and choose **Reject and raise a dispute**. If the seller never turns up, you can raise a dispute on a paid order in the same way.
 
 The money stays in escrow while a CampusCart administrator reviews the dispute. They either **uphold** it, and you get a full refund to the number you paid from, or **dismiss** it, and the seller is paid. Both of you see the decision and the reason on the order page.
+
+## 5. Selling
+
+### Open your shop
+
+Any student with a confirmed email can sell. Choose **Start selling**, give your shop a name and a short description, and check your **payout number**: the MTN or Airtel number where your money is sent after each sale.
+
+### List an item
+
+1. Choose **My shop → New listing**.
+2. Fill in the title, category, condition, price (whole shillings, at least UGX 500), how many you have, and a clear description.
+3. Add **up to five photos** at once. You'll see previews before saving. The first photo is the cover. Photos are shrunk and stripped of hidden data, such as the location where they were taken, before they're stored.
+4. Choose **Publish listing**.
+
+### Manage your listings
+
+**My shop → My listings** shows everything you sell, with stock and status.
+
+- **Edit** to change the details or price, or to **restock** by changing the quantity.
+- In the edit form you can choose a different **cover** photo, tick photos to **remove**, and add more, up to five in total.
+- **Pause** hides a listing from buyers without deleting it; **Activate** brings it back.
+- A listing with 0 in stock shows as sold out and is hidden from buyers until you restock.
+
+### Handle an order
+
+1. When an order is paid, you get a notification and it appears under **My shop → Incoming orders → Needs action**. The money is in escrow.
+2. Arrange to meet the buyer at the safe zone they chose, then open the order and choose **Ready for hand-over**.
+3. Meet the buyer and let them inspect the item. When they approve it, the money is sent to your payout number within a few seconds, and you receive a confirmation SMS (shown on the order page in the prototype).
+
+If you can't sell the item after all, open the order and choose **Can't sell it after all? Refund the buyer**, with a short reason. The buyer gets all their money back.
+
+Paid orders that wait more than 3 days for a hand-over get a reminder, at most once a day.
