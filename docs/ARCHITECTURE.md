@@ -144,3 +144,27 @@ sequenceDiagram
 A wrong PIN (`0000`) can be retried twice; numbers ending in `999` fail for lack of funds. Payouts and refunds also take a few seconds. Progress is kept in `Payment.provider_state`, and timings come from the `SIMULATED_*` settings (zero in tests).
 
 There is no background worker: `SettleDuePaymentsMiddleware` settles due payments at most every two seconds while the site is used, the status page polls a JSON endpoint, and `python manage.py settle_payments` runs on each deploy. Real providers report results to a signed callback, `/payments/callback/<provider>/`, checked with HMAC-SHA256. Adapters for the MTN MoMo and Airtel Money sandboxes are planned in `providers/live.py`; their keys will be set on Render, never in the code.
+
+## 6. Security and privacy
+
+- **Verified accounts only.** Sign-up accepts only `@ucu.ac.ug` addresses. Buying and selling need a confirmed email (`VerifiedRequiredMixin`); selling needs an open shop (`VendorRequiredMixin`). Email confirmation uses single-use, expiring tokens.
+- **Object-level access.** Order, payment and listing-editing views only load objects the user is buyer, seller or owner of (staff see everything), so anyone else gets "404 Not Found". A test sweep (`core/tests.py`) checks every private page for signed-out and cross-user access.
+- **Role-checked state changes.** All order changes go through `workflow.move()`, which checks the user's role on that order.
+- **Money integrity.** Row locks, idempotent result handling and database constraints prevent double collection and double release.
+- **Signed callbacks.** Provider callbacks must carry a valid HMAC signature.
+- **Photo privacy.** Uploads are re-encoded (`catalog/images.prepare_photo`): resized to at most 1600 px, turned upright and stripped of metadata such as GPS location, with random file names.
+- **Transport and headers.** HTTPS with HSTS and secure cookies in production, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin`, CSRF protection on every form.
+- **Audit trail.** `django-auditlog` records who changed what, on every model.
+- **Secrets.** Keys live in environment variables on Render; `.env` is never committed.
+
+## 7. Photos
+
+`config/storage.py` returns Django storage settings for Cloudflare R2 when the `R2_*` variables are set, and the app falls back to the local `media/` folder otherwise (and always in tests). In production, photos are in the private bucket `campuscart-media`, served from the public custom domain `campuscart-media.treez.tech` with long cache headers. Without a public domain, signed links that expire after an hour are used instead.
+
+## 8. Deployment
+
+- **Render** runs the web service from `render.yaml` (a Blueprint) with a free PostgreSQL database. `build.sh` installs packages, collects static files (served by WhiteNoise), migrates, runs `seed_demo`, settles payments and runs the housekeeping commands.
+- **Cloudflare** hosts DNS for `treez.tech`: `campuscart.treez.tech` is a CNAME to the Render service, and `campuscart-media.treez.tech` serves the R2 bucket.
+- **GitHub Actions** runs `check`, `makemigrations --check` and the test suite against PostgreSQL 16 on every push; every push to `main` redeploys.
+
+Full steps are in [`DEPLOY.md`](DEPLOY.md).
