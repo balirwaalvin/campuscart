@@ -25,3 +25,24 @@ Peer-to-peer trade is part of student life: books are handed down each semester,
 ### 1.3 Proposed solution
 
 CampusCart is a verified, searchable marketplace for UCU students with built-in mobile money checkout, escrow protection and vendor back-office tools, framed as an e-business system rather than a simple classifieds board.
+
+## 2. Objectives and scope
+
+### 2.1 Main objective
+
+To build and deploy a working prototype of a campus e-business platform that makes peer-to-peer student trade at UCU searchable, safe and manageable.
+
+### 2.2 Specific objectives
+
+1. Restrict trading to verified members of the university community through `@ucu.ac.ug` email confirmation.
+2. Provide persistent, searchable listings with categories, filters and photos.
+3. Integrate mobile money checkout (MTN Mobile Money and Airtel Money) behind a single provider interface.
+4. Protect buyers with escrow: hold payment until the buyer inspects and approves the item at a designated campus safe zone, with a dispute process when something is wrong.
+5. Give student vendors an operational dashboard: real-time inventory, multi-stage order routing, digital sales reconciliation and automated payouts.
+6. Provide oversight for administrators: dispute resolution and a complete transaction ledger.
+
+### 2.3 Scope
+
+**In scope:** web application for desktop and phone browsers; buyer, seller and administrator roles; four categories (textbooks, electronics, hostel equipment, other); simulated mobile money with realistic behaviour; email and in-app notifications; deployment with a custom domain.
+
+**Out of scope for the prototype:** real money movement (the MTN and Airtel sandbox adapters are designed but await API keys), delivery or courier services, native mobile apps, and fees or commissions. The prototype uses sample data only and states clearly that it is not an official UCU service.
