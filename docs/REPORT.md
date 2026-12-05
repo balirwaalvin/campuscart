@@ -69,3 +69,36 @@ Later increments added a realistic mobile money simulation (PIN prompt, expiry, 
 **Practices.** Work was committed in small, focused steps to a GitHub repository. Continuous integration (GitHub Actions) ran system checks, a migrations check and the full test suite against PostgreSQL on every push, and a push to `main` was only made when everything passed. Progress was tracked against the plan in `docs/PROGRESS.md`.
 
 **Tools and technologies.** Python 3.12, Django 5.2, PostgreSQL 16, Bootstrap 5.3, Chart.js, django-crispy-forms, django-auditlog, django-storages (S3 API for Cloudflare R2), Pillow, WhiteNoise, gunicorn; GitHub and GitHub Actions; Render (hosting and database); Cloudflare (DNS and R2 object storage).
+
+## 4. Requirements
+
+### 4.1 Users
+
+| Role | Can do |
+|---|---|
+| Student buyer | Register with a UCU email, search and browse, order, pay by mobile money, approve or dispute at hand-over, rate sellers |
+| Student vendor | Everything a buyer can, plus open a shop, manage listings and photos, hand over orders, see the dashboard and reconciliation, receive payouts |
+| Administrator | Resolve disputes, retry failed payouts and refunds, view the transaction ledger, manage data in the admin |
+| The system | Confirm payments, release escrow after approval, cancel unpaid orders, send reminders and notifications |
+
+### 4.2 Functional requirements
+
+1. Only `@ucu.ac.ug` email addresses can register, and an email must be confirmed before its owner can buy or sell.
+2. Listings have a category, condition, price, stock and up to five photos, and remain visible until sold out or paused.
+3. Buyers can search by keyword and filter by category, condition and price.
+4. Placing an order reserves stock; unpaid orders are cancelled after 24 hours.
+5. Buyers pay with MTN Mobile Money or Airtel Money; the money is held in escrow.
+6. The seller is paid only when the buyer approves the item, or when an administrator dismisses a dispute.
+7. Buyers can dispute with a reason; administrators uphold (refund) or dismiss (pay the seller).
+8. Every order shows its stage, its history and every money movement.
+9. Vendors see stock, open orders, weekly sales, money in escrow, a sales chart and a reconciliation report with CSV export.
+10. Buyers, sellers and administrators are notified at each stage, in the app and by email.
+
+### 4.3 Non-functional requirements
+
+- **Integrity:** escrow money can never be collected twice or released twice.
+- **Security:** object-level access control, role-checked state changes, signed provider callbacks, HTTPS, an audit trail of changes.
+- **Privacy:** photo metadata (including GPS location) removed; sample data only.
+- **Usability:** works on phone browsers; plain British English; clear next steps on every order.
+- **Maintainability:** one provider interface for payments; small, tested modules; continuous integration.
+- **Cost:** runs on free tiers (Render, Cloudflare R2 within its free allowance).
