@@ -100,3 +100,47 @@ stateDiagram-v2
 | Approved → Completed | System | The payout succeeds |
 
 Views never set `order.status` directly; the admin shows orders read-only for the same reason.
+
+## 5. Payments and escrow
+
+### The ledger
+
+Every money movement is a `Payment` row with a **kind**:
+
+| Kind | Money moves | Created by |
+|---|---|---|
+| `COLLECTION` | Buyer's wallet → CampusCart escrow | Checkout (`services.start_collection`) |
+| `PAYOUT` | Escrow → seller's wallet | Buyer approval or a dismissed dispute (`services.pay_seller`) |
+| `REFUND` | Escrow → the number the buyer paid from | Seller refund, upheld dispute, or a payment that arrived after the order was cancelled (`services.send_refund`) |
+
+Each payment is `PENDING`, `SUCCESSFUL` or `FAILED`, with our UUID reference, the provider's reference and any failure reason. Two partial unique constraints in PostgreSQL guarantee that an order has **at most one successful collection** and its escrow is **released at most once** (one successful payout *or* refund). Provider results are applied by `services.apply_result`, which locks the payment and ignores anything after the first final answer, so repeated callbacks or double clicks change nothing.
+
+### Providers
+
+All provider-specific code sits behind `payments.providers.base.PaymentProvider`:
+
+- `request_payment(payment)`: ask the buyer's phone to approve a collection;
+- `send_money(payment)`: send a payout or refund;
+- `check_status(payment)`: ask where a pending payment has got to.
+
+`PAYMENT_PROVIDER` chooses the provider. The default, `simulated`, behaves like the real networks:
+
+```mermaid
+sequenceDiagram
+    actor Buyer
+    participant CC as CampusCart
+    participant Sim as Simulated MTN / Airtel
+    Buyer->>CC: Pay (network, number)
+    CC->>Sim: request_payment
+    Sim-->>Buyer: PIN prompt (expires after 2 minutes)
+    Buyer->>Sim: PIN and Send
+    Note over Sim: processing for 5 to 12 seconds
+    CC->>Sim: check_status (each page poll or request)
+    Sim-->>CC: SUCCESSFUL, transaction ID and SMS
+    CC->>CC: apply_result: order PLACED → PAID
+    CC-->>Buyer: confirmation SMS, money held in escrow
+```
+
+A wrong PIN (`0000`) can be retried twice; numbers ending in `999` fail for lack of funds. Payouts and refunds also take a few seconds. Progress is kept in `Payment.provider_state`, and timings come from the `SIMULATED_*` settings (zero in tests).
+
+There is no background worker: `SettleDuePaymentsMiddleware` settles due payments at most every two seconds while the site is used, the status page polls a JSON endpoint, and `python manage.py settle_payments` runs on each deploy. Real providers report results to a signed callback, `/payments/callback/<provider>/`, checked with HMAC-SHA256. Adapters for the MTN MoMo and Airtel Money sandboxes are planned in `providers/live.py`; their keys will be set on Render, never in the code.
