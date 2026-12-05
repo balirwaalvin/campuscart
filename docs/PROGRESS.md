@@ -58,7 +58,7 @@ Tick each item in the same commit that finishes it.
 - [x] Fix the bugs found
 
 ## Day 10: release
-- [ ] Deploy to Render and check the live site
+- [x] Deploy to Render and check the live site (https://campuscart.treez.tech)
 - [x] Demo script (`docs/DEMO.md`)
 - [ ] README and short user guide
 
