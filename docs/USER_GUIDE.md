@@ -74,3 +74,31 @@ The item is now reserved for you, so nobody else can buy it. If you don't pay wi
 Your money is now held by CampusCart, **not** by the seller. The seller can see the order is paid but cannot touch the money yet.
 
 **In the prototype:** any 4 or 5 digit PIN works. `0000` counts as a wrong PIN, and three wrong tries cancel the payment. Pressing **Cancel** on the phone declines it. Numbers ending in `999` always fail with "not enough money", so you can see what a failed payment looks like. A failed payment never charges you, and you can try again.
+
+## 4. Meeting, inspecting and approving
+
+### Safe zones
+
+Hand-overs happen at busy, supervised places on campus, chosen when you order:
+
+| Safe zone | Where | Hours |
+|---|---|---|
+| Main gate security desk | Inside the main gate, beside the security office | Open 24 hours |
+| University library entrance | The bench area outside the main library doors | 8 am to 10 pm |
+| Student Guild canteen | The front tables of the Guild canteen | 7 am to 9 pm |
+| Chapel forecourt | The open space in front of the university chapel | 8 am to 6 pm |
+
+### The hand-over
+
+1. When the seller is ready, they mark the order **Ready for hand-over** and you get a notification.
+2. Meet at the safe zone and **inspect the item carefully**: switch electronics on, flick through books, check for damage.
+3. If you're happy, open the order on your phone and choose **I've inspected it: approve and pay the seller**. The money is released to the seller within a few seconds, and the order is completed.
+4. You can then rate the seller from 1 to 5 stars, with a short comment. This helps other students.
+
+**Only approve once you have the item in your hands.** Approval releases the money and can't be undone.
+
+### If something is wrong
+
+If the item is fake, damaged or not as described, don't approve it. On the order page, open **Something wrong with the item? Reject it**, explain what's wrong, and choose **Reject and raise a dispute**. If the seller never turns up, you can raise a dispute on a paid order in the same way.
+
+The money stays in escrow while a CampusCart administrator reviews the dispute. They either **uphold** it, and you get a full refund to the number you paid from, or **dismiss** it, and the seller is paid. Both of you see the decision and the reason on the order page.
