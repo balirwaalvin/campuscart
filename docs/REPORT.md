@@ -46,3 +46,26 @@ To build and deploy a working prototype of a campus e-business platform that mak
 **In scope:** web application for desktop and phone browsers; buyer, seller and administrator roles; four categories (textbooks, electronics, hostel equipment, other); simulated mobile money with realistic behaviour; email and in-app notifications; deployment with a custom domain.
 
 **Out of scope for the prototype:** real money movement (the MTN and Airtel sandbox adapters are designed but await API keys), delivery or courier services, native mobile apps, and fees or commissions. The prototype uses sample data only and states clearly that it is not an official UCU service.
+
+## 3. Methodology
+
+The prototype was developed iteratively over a ten-day plan (Friday 27 November to Sunday 6 December 2026, with a buffer to 10 December), one working increment per day, each ending with passing tests and a deployable build:
+
+| Day | Increment |
+|---|---|
+| 1 | Project foundation, verified accounts and email confirmation |
+| 2 | Catalogue: categories, listings, search, filters, vendor listing management |
+| 3 | Orders, campus safe zones and the role-checked order workflow |
+| 4 | Mobile money checkout and the payment ledger |
+| 5 | Hand-over, approval, disputes, payouts and refunds (escrow) |
+| 6 | Vendor dashboard and sales reconciliation |
+| 7 | Notifications, administrator dispute queue and ledger, housekeeping |
+| 8 | Seller ratings, phone layouts and final demo data |
+| 9 | Security sweep, walkthroughs and the demo script |
+| 10 | Deployment to Render with Cloudflare, user guide |
+
+Later increments added a realistic mobile money simulation (PIN prompt, expiry, processing delay, SMS), photo storage on Cloudflare R2, and up to five photos per listing.
+
+**Practices.** Work was committed in small, focused steps to a GitHub repository. Continuous integration (GitHub Actions) ran system checks, a migrations check and the full test suite against PostgreSQL on every push, and a push to `main` was only made when everything passed. Progress was tracked against the plan in `docs/PROGRESS.md`.
+
+**Tools and technologies.** Python 3.12, Django 5.2, PostgreSQL 16, Bootstrap 5.3, Chart.js, django-crispy-forms, django-auditlog, django-storages (S3 API for Cloudflare R2), Pillow, WhiteNoise, gunicorn; GitHub and GitHub Actions; Render (hosting and database); Cloudflare (DNS and R2 object storage).
