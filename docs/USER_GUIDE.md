@@ -134,3 +134,27 @@ Any student with a confirmed email can sell. Choose **Start selling**, give your
 If you can't sell the item after all, open the order and choose **Can't sell it after all? Refund the buyer**, with a short reason. The buyer gets all their money back.
 
 Paid orders that wait more than 3 days for a hand-over get a reminder, at most once a day.
+
+## 6. Your shop dashboard
+
+**My shop → Dashboard** shows your shop at a glance:
+
+- **Items in stock**, live listings and sold-out items.
+- **Needs action**: paid orders waiting for you, orders at hand-over and any disputes.
+- **Sales this week** and the total paid out to you.
+- **In escrow**: money buyers have paid that is released when they approve.
+- A chart of **daily sales** for the last 14 days, the **order pipeline** by stage, the latest orders and **low-stock** warnings.
+
+**Sales reconciliation** (from the dashboard or the My shop menu) lists every mobile money movement on your orders for a date range: payments into escrow, payouts to you and refunds, each matched to its order, with the network, number, status and provider reference. The totals show what was paid in, paid out, refunded and is still in escrow. Choose **CSV** to download it for a spreadsheet.
+
+## 7. For administrators
+
+Staff accounts see a **Manage** menu.
+
+- **Disputes** lists every disputed order with the buyer's reason and how long it has waited, plus any payouts or refunds that failed and need a retry.
+- To decide a dispute, open the order, write a decision note (both parties see it) and choose **Uphold: refund the buyer** or **Dismiss: pay the seller**.
+- If a payout or refund failed (for example, a wrong number), fix the cause and choose **Retry** on the order page.
+- **Transaction ledger** lists every mobile money movement on CampusCart, with filters and search, and shows the total collected, paid out, refunded and held in escrow now.
+- **Django admin** gives read-only views of orders and payments, and full access to users, categories, listings and safe zones.
+
+Money is never released or refunded twice: the database refuses a second release for the same order.
