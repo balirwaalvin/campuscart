@@ -156,7 +156,7 @@ python manage.py check
 python manage.py test
 ```
 
-GitHub Actions runs the same checks against PostgreSQL 16 on every push.
+GitHub Actions runs the same checks against PostgreSQL 16 on every push. [`docs/TESTING.md`](docs/TESTING.md) lists what the 152 tests cover and a manual release checklist.
 
 ## Deploy
 
