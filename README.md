@@ -166,6 +166,10 @@ CampusCart runs on Render's free plan with Cloudflare in front for the domain. `
 
 Step-by-step instructions, including the Cloudflare DNS and SSL settings: [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
+## User guide
+
+[`docs/USER_GUIDE.md`](docs/USER_GUIDE.md) explains CampusCart for buyers, sellers and administrators: signing up, buying, paying with mobile money, the hand-over and escrow, disputes, selling and the shop dashboard.
+
 ## Demo
 
 [`docs/DEMO.md`](docs/DEMO.md) is a 10-minute script that walks through the whole journey with the demo accounts.
