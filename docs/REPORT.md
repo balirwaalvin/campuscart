@@ -159,3 +159,45 @@ Manual testing walked through the system as a buyer, a seller and an administrat
 The prototype is live at https://campuscart.treez.tech with demo accounts and sample orders at every stage, and [`DEMO.md`](DEMO.md) is a ten-minute walkthrough of the full journey.
 
 As an e-business system, CampusCart moves campus trade from informal messaging to a structured digital process: a catalogue instead of statuses, electronic payment instead of cash or unprotected transfers, a trusted intermediary (escrow) instead of trust between strangers, and digital records and reconciliation instead of memory and notebooks.
+
+## 9. Limitations and future work
+
+**Limitations**
+
+- Payments are simulated. No real money moves until the MTN MoMo and Airtel Money sandbox (and later production) adapters are built and their keys added.
+- The free Render plan sleeps when idle, so the first visit after a quiet period can take up to a minute.
+- Notifications are in the app and by email only; there are no SMS alerts beyond the simulated payment messages.
+- Safe zones are a fixed list, and meeting times are arranged outside the system.
+- The prototype has been tested with sample data, not with real students.
+
+**Future work**
+
+1. MTN MoMo (Collections and Disbursements) and Airtel Money adapters behind the existing provider interface, using the signed callback endpoint.
+2. SMS notifications for key order stages.
+3. A wish list and saved searches with alerts when matching items are listed.
+4. Seller verification badges based on completed sales, and reporting of suspicious listings.
+5. In-app messaging between buyer and seller to agree hand-over times.
+6. A pilot with a small group of UCU students to measure fraud, time to sell and satisfaction.
+
+## 10. Conclusion
+
+CampusCart shows that the problems of informal student trade at UCU (vanishing listings, scams and the lack of seller tools) can be addressed with a focused e-business platform: verified accounts, persistent searchable listings, mobile money checkout, escrow with a fair dispute process, and a real back office for student vendors. The prototype is deployed, documented and tested, and its provider interface leaves a clear path to real mobile money once API access is available.
+
+## References
+
+- Django Software Foundation. *Django 5.2 documentation.* https://docs.djangoproject.com/en/5.2/
+- PostgreSQL Global Development Group. *PostgreSQL 16 documentation: unique indexes and partial indexes.* https://www.postgresql.org/docs/16/
+- Cloudflare. *R2 documentation (S3 API compatibility, custom domains).* https://developers.cloudflare.com/r2/
+- Render. *Blueprint specification (render.yaml).* https://render.com/docs/blueprint-spec
+- MTN. *MoMo Developer portal (Collections and Disbursements APIs).* https://momodeveloper.mtn.com/
+- Airtel Africa. *Developer portal (Collection and Disbursement APIs).* https://developers.airtel.africa/
+- Bootstrap. *Bootstrap 5.3 documentation.* https://getbootstrap.com/docs/5.3/
+
+## Appendices
+
+- A. User guide: [`USER_GUIDE.md`](USER_GUIDE.md)
+- B. Architecture: [`ARCHITECTURE.md`](ARCHITECTURE.md)
+- C. Testing: [`TESTING.md`](TESTING.md)
+- D. Deployment: [`DEPLOY.md`](DEPLOY.md)
+- E. Demo script: [`DEMO.md`](DEMO.md)
+- F. Day-by-day progress: [`PROGRESS.md`](PROGRESS.md)
