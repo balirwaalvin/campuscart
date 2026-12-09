@@ -27,6 +27,8 @@ CampusCart replaces WhatsApp statuses, noticeboards and social media groups with
 
 4. Sign in with a demo account (below), or create your own administrator with `python manage.py createsuperuser` (use a `@ucu.ac.ug` address).
 
+New accounts get an email confirmation link. Locally, `EMAIL_BACKEND` is the console backend, so the email (and its link) is printed in the terminal running `runserver`.
+
 ## Demo accounts
 
 `seed_demo` creates these fictional users. Every password is `cart12345`.
@@ -80,18 +82,6 @@ The demo buyer (`buyer@ucu.ac.ug`) has an order at every stage: completed, ready
 Numbers ending in **999** fail with "not enough money", to show a declined payment.
 
 Pending payments are settled as the site is used (a small middleware) and by `python manage.py settle_payments`, so no background worker is needed. All payment code goes through one provider interface (`payments/providers/`), with a signed callback at `/payments/callback/<provider>/`, ready for real MTN and Airtel sandbox adapters and their API keys later.
-
-## Payments in the prototype
-
-`PAYMENT_PROVIDER=simulated` (the default) uses a pretend MTN/Airtel service, so no money moves and no API keys are needed:
-
-- After checkout, a **simulated phone** appears on screen. Enter any 4 or 5 digit PIN to approve, or press Cancel to decline.
-- Numbers ending in **999** always fail, to show a declined payment.
-- Payouts and refunds succeed straight away (except to numbers ending in 999).
-
-All payment code goes through one provider interface (`payments/providers/`), and providers report results to a signed callback (`/payments/callback/<provider>/`). Real MTN MoMo and Airtel Money sandbox adapters can be added there later.
-
-Verification emails are printed in the terminal while `EMAIL_BACKEND` is the console backend.
 
 ## Tests
 
