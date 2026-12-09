@@ -83,6 +83,30 @@ Numbers ending in **999** fail with "not enough money", to show a declined payme
 
 Pending payments are settled as the site is used (a small middleware) and by `python manage.py settle_payments`, so no background worker is needed. All payment code goes through one provider interface (`payments/providers/`), with a signed callback at `/payments/callback/<provider>/`, ready for real MTN and Airtel sandbox adapters and their API keys later.
 
+## Environment variables
+
+Settings are read from the environment (`config/settings.py`); locally they come from `.env`. Only `SECRET_KEY` and `DATABASE_URL` need changing to get started. Never commit `.env` or real keys.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `SECRET_KEY` | a development-only key | Django's signing key; set a long random value in production |
+| `DEBUG` | `False` | `True` for local work (also serves uploaded photos from `media/`) |
+| `ALLOWED_HOSTS` | `localhost,127.0.0.1` | Comma-separated host names the site answers to |
+| `CSRF_TRUSTED_ORIGINS` | empty | Comma-separated `https://` origins, needed for a custom domain |
+| `DATABASE_URL` | `postgres://postgres:postgres@localhost:5432/campuscart` | PostgreSQL connection |
+| `UNIVERSITY_EMAIL_DOMAIN` | `ucu.ac.ug` | The only email domain allowed to register |
+| `EMAIL_BACKEND` | console backend | Set to Django's SMTP backend to send real emails |
+| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS` | empty, `587`, empty, empty, `True` | SMTP settings |
+| `DEFAULT_FROM_EMAIL` | `CampusCart <no-reply@campuscart.local>` | Sender of notification emails |
+| `PAYMENT_PROVIDER` | `simulated` | Payment service; `simulated` needs no keys |
+| `PAYMENT_CALLBACK_SECRET` | empty (uses `SECRET_KEY`) | Signs provider callbacks |
+| `SIMULATED_PIN_TIMEOUT_SECONDS`, `SIMULATED_PROCESSING_SECONDS`, `SIMULATED_TRANSFER_SECONDS` | `120`, `5,12`, `6,15` | Timings of the simulated phone (see [`docs/DEPLOY.md`](docs/DEPLOY.md)) |
+| `UNPAID_ORDER_HOURS` | `24` | When `cancel_unpaid_orders` cancels an unpaid order |
+| `HANDOVER_REMINDER_DAYS` | `3` | When `remind_handovers` nudges a waiting hand-over |
+| `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | empty | Store listing photos on Cloudflare R2; without all four, photos stay on disk |
+| `R2_PUBLIC_DOMAIN` | empty | Optional public domain for the bucket; without it photos use signed links that expire after an hour |
+| `SECURE_SSL_REDIRECT`, `SECURE_HSTS_SECONDS` | `False`, `0` | Optional HTTPS hardening |
+
 ## Tests
 
 ```bash
