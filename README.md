@@ -83,6 +83,17 @@ Numbers ending in **999** fail with "not enough money", to show a declined payme
 
 Pending payments are settled as the site is used (a small middleware) and by `python manage.py settle_payments`, so no background worker is needed. All payment code goes through one provider interface (`payments/providers/`), with a signed callback at `/payments/callback/<provider>/`, ready for real MTN and Airtel sandbox adapters and their API keys later.
 
+## Management commands
+
+Run each with `python manage.py <command>`. `build.sh` runs all four on every Render deploy, and each is safe to run again.
+
+| Command | What it does |
+|---|---|
+| `seed_demo` | Creates the demo users, listings, cover images and orders at every stage, plus two weeks of sales history. It never duplicates and never resets passwords of existing users. |
+| `settle_payments` | Finishes simulated payments whose waiting time is over: expired PIN prompts, completed processing, payouts and refunds. |
+| `cancel_unpaid_orders` | Cancels orders still unpaid after `UNPAID_ORDER_HOURS` (24 by default), so the stock goes back on sale. It settles due payments first. |
+| `remind_handovers` | Notifies sellers whose orders were paid, and buyers whose orders are ready for hand-over, more than `HANDOVER_REMINDER_DAYS` (3) ago. At most one reminder per order per person each day. |
+
 ## Environment variables
 
 Settings are read from the environment (`config/settings.py`); locally they come from `.env`. Only `SECRET_KEY` and `DATABASE_URL` need changing to get started. Never commit `.env` or real keys.
