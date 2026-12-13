@@ -83,6 +83,26 @@ Numbers ending in **999** fail with "not enough money", to show a declined payme
 
 Pending payments are settled as the site is used (a small middleware) and by `python manage.py settle_payments`, so no background worker is needed. All payment code goes through one provider interface (`payments/providers/`), with a signed callback at `/payments/callback/<provider>/`, ready for real MTN and Airtel sandbox adapters and their API keys later.
 
+## Project layout
+
+```
+accounts/        Email sign-in, @ucu.ac.ug check, email confirmation, profiles, shop set-up, access mixins
+catalog/         Categories, listings and photos; browse, search and filters; images.py prepares uploads
+orders/          Safe zones, orders, reviews; workflow.py (every status change); housekeeping commands
+payments/        The escrow ledger; providers/ (simulated, plus a placeholder for MTN and Airtel); checkout and callback
+vendors/         Shop dashboard, sales reconciliation and CSV export (reports.py)
+notifications/   In-app notifications and emails at each order stage
+core/            Home and "How it works" pages, the staff dispute queue and ledger, seed_demo
+config/          Settings from the environment, URLs, storage.py (R2 or local disk for photos)
+templates/       Shared templates (base.html, form card, pagination, sign-in and password pages)
+static/          app.css and the logo
+docs/            User guide, demo script, architecture, testing, deploy notes and the report
+build.sh         Render build: install, collect static, migrate, seed, housekeeping
+render.yaml      Render Blueprint: the web service and its PostgreSQL database
+```
+
+Each app keeps its own templates in `<app>/templates/<app>/` and its tests in `<app>/tests.py`. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) explains how the apps fit together.
+
 ## Management commands
 
 Run each with `python manage.py <command>`. `build.sh` runs all four on every Render deploy, and each is safe to run again.
